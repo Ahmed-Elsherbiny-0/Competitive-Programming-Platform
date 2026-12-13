@@ -1,0 +1,852 @@
+<app-header></app-header>
+<section class="relative isolate overflow-hidden">
+  <!-- soft glows -->
+  <div
+    class="pointer-events-none absolute -right-32 -top-24 -z-10 h-[460px] w-[460px] rounded-full bg-brand2/20 blur-[110px]"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-40 top-[520px] -z-10 h-[380px] w-[380px] rounded-full bg-accent/15 blur-[110px]"
+  ></div>
+
+  <div class="mx-auto max-w-[1100px] px-4 pb-14 pt-8 sm:px-5">
+    <a
+      routerLink="/groups"
+      class="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted transition hover:text-brand"
+    >
+      <span aria-hidden="true">←</span> All groups
+    </a>
+
+    @if (groupError()) {
+      <div
+        class="mx-auto mt-14 max-w-md rounded-3xl border border-red-500/40 bg-red-500/10 p-8 text-center"
+      >
+        <p class="text-lg font-bold">{{ groupError() }}</p>
+        <button
+          type="button"
+          (click)="loadGroup()"
+          class="mt-5 cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-bg"
+        >
+          Try again
+        </button>
+      </div>
+    } @else {
+      <!-- ===================== HEADER ===================== -->
+      <div
+        class="mt-3 rounded-3xl border border-line bg-gradient-to-br from-brand/10 via-surface to-accent/10 p-5 shadow-soft sm:p-7"
+      >
+        @if (loadingGroup()) {
+          <div class="flex items-center gap-5">
+            <div class="h-[72px] w-[72px] animate-pulse rounded-2xl bg-surface2"></div>
+            <div class="flex-1">
+              <div class="h-7 w-1/3 animate-pulse rounded-lg bg-surface2"></div>
+              <div class="mt-3 h-4 w-1/2 animate-pulse rounded bg-surface2"></div>
+            </div>
+          </div>
+        } @else if (group(); as g) {
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-4">
+            @if (thumb(g.photo, 144); as src) {
+              <img
+                [src]="src"
+                [alt]="g.name"
+                width="72"
+                height="72"
+                (error)="photoFailed(g.photo)"
+                class="h-[72px] w-[72px] flex-none rounded-2xl object-cover shadow-lg ring-1 ring-line"
+              />
+            } @else {
+              <span
+                class="grid h-[72px] w-[72px] flex-none place-items-center rounded-2xl bg-gradient-to-br from-brand to-brand2 text-[30px] font-extrabold text-bg shadow-lg shadow-brand/25"
+                >{{ initial(g.name) }}</span
+              >
+            }
+
+            <div class="min-w-0 flex-1 basis-60">
+              <h1
+                class="truncate text-[clamp(24px,3.4vw,34px)] font-extrabold leading-tight tracking-tight"
+              >
+                {{ g.name }}
+              </h1>
+              <p class="mt-0.5 line-clamp-2 text-[14px] text-muted">
+                {{ g.description || 'No description yet.' }}
+              </p>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1 text-[12px] font-bold"
+                >
+                  <svg
+                    class="h-3.5 w-3.5 text-brand"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+                    <circle cx="10" cy="7" r="4" />
+                    <path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+                  </svg>
+                  {{ members_(g.totalMembers) }}
+                </span>
+                @if (isMember()) {
+                  <span
+                    class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[12px] font-bold"
+                  >
+                    <span class="h-1.5 w-14 overflow-hidden rounded-full bg-surface2"
+                      ><span
+                        class="block h-full rounded-full bg-brand"
+                        [style.width.%]="percent()"
+                      ></span
+                    ></span>
+                    {{ percent() }}% complete
+                  </span>
+                  @if (isAdmin()) {
+                    <span
+                      class="rounded-full bg-accent/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-accent ring-1 ring-accent/30"
+                      >Admin</span
+                    >
+                  }
+                }
+              </div>
+            </div>
+
+            <!-- admin actions -->
+            @if (isMember() && isAdmin()) {
+              <div class="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  (click)="openModal('problem')"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-line bg-surface px-5 py-2.5 text-[13px] font-bold transition hover:border-brand hover:text-brand"
+                >
+                  <span class="text-[16px] leading-none">+</span> Add problem
+                </button>
+                <button
+                  type="button"
+                  (click)="openModal('member')"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-brand px-5 py-2.5 text-[13px] font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                >
+                  <span class="text-[16px] leading-none">+</span> Add member
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (notice(); as n) {
+        <div
+          class="mt-4 flex items-center gap-3 rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-[13.5px] font-semibold text-green-500"
+          role="status"
+        >
+          <span aria-hidden="true">✓</span> {{ n }}
+        </div>
+      }
+
+      <!-- ===================== BODY ===================== -->
+      @if (!checked() || loadingGroup()) {
+        <div class="mt-6 grid gap-3">
+          @for (n of skeleton; track n) {
+            <div class="h-16 animate-pulse rounded-2xl bg-surface2"></div>
+          }
+        </div>
+      } @else if (!isMember()) {
+        <!-- NOT A MEMBER: join required -->
+        <div class="mt-6 rounded-3xl border border-line bg-surface p-7 sm:p-9">
+          <div class="flex flex-wrap items-center gap-5">
+            <div
+              class="grid h-14 w-14 flex-none place-items-center rounded-2xl bg-brand/15 text-2xl"
+              aria-hidden="true"
+            >
+              🔒
+            </div>
+            <div class="min-w-0 flex-1 basis-64">
+              <h2 class="text-[20px] font-extrabold tracking-tight">Join required</h2>
+              <p class="mt-1 text-[14px] text-muted">
+                Join this group to access its problems, members, and submissions.
+              </p>
+            </div>
+            @if (membership() === 'requested') {
+              <span
+                class="inline-flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-3 text-[13.5px] font-bold text-amber-500"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                Request pending
+              </span>
+            } @else {
+              <button
+                type="button"
+                (click)="join()"
+                [disabled]="joining()"
+                class="cursor-pointer rounded-2xl bg-brand px-7 py-3 text-[13.5px] font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              >
+                {{ joining() ? 'Sending…' : loggedIn() ? 'Join group' : 'Sign in to join' }}
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <!-- MEMBER: tabs -->
+        <div class="mt-6 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="tab() === 'problems'"
+            (click)="setTab('problems')"
+            class="-mb-px cursor-pointer whitespace-nowrap border-b-2 px-4 py-3 text-[14px] font-bold transition"
+            [class]="
+              tab() === 'problems'
+                ? 'border-brand text-brand'
+                : 'border-transparent text-muted hover:text-ink'
+            "
+          >
+            Problems
+            <span class="ml-1 rounded-full bg-surface2 px-2 py-0.5 text-[11px]">{{
+              problems().length
+            }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="tab() === 'members'"
+            (click)="setTab('members')"
+            class="-mb-px cursor-pointer whitespace-nowrap border-b-2 px-4 py-3 text-[14px] font-bold transition"
+            [class]="
+              tab() === 'members'
+                ? 'border-brand text-brand'
+                : 'border-transparent text-muted hover:text-ink'
+            "
+          >
+            Members
+            <span class="ml-1 rounded-full bg-surface2 px-2 py-0.5 text-[11px]">{{
+              members().length
+            }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="tab() === 'submissions'"
+            (click)="setTab('submissions')"
+            class="-mb-px cursor-pointer whitespace-nowrap border-b-2 px-4 py-3 text-[14px] font-bold transition"
+            [class]="
+              tab() === 'submissions'
+                ? 'border-brand text-brand'
+                : 'border-transparent text-muted hover:text-ink'
+            "
+          >
+            Submissions
+          </button>
+          @if (isAdmin()) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="tab() === 'requests'"
+              (click)="setTab('requests')"
+              class="-mb-px cursor-pointer whitespace-nowrap border-b-2 px-4 py-3 text-[14px] font-bold transition"
+              [class]="
+                tab() === 'requests'
+                  ? 'border-brand text-brand'
+                  : 'border-transparent text-muted hover:text-ink'
+              "
+            >
+              Requests
+              @if (requests().length) {
+                <span class="ml-1 rounded-full bg-accent px-2 py-0.5 text-[11px] text-bg">{{
+                  requests().length
+                }}</span>
+              }
+            </button>
+          }
+        </div>
+
+        <div class="mt-5 overflow-hidden rounded-3xl border border-line bg-surface">
+          <!-- ---------- PROBLEMS ---------- -->
+          @if (tab() === 'problems') {
+            @if (problemsLoading()) {
+              <div class="grid gap-3 p-5">
+                @for (n of skeleton; track n) {
+                  <div class="h-14 animate-pulse rounded-2xl bg-surface2"></div>
+                }
+              </div>
+            } @else if (problemsError()) {
+              <div class="p-10 text-center text-sm text-muted">
+                Could not load the problems.
+                <button
+                  type="button"
+                  (click)="loadProblems()"
+                  class="cursor-pointer font-bold text-brand"
+                >
+                  Try again
+                </button>
+              </div>
+            } @else if (!problems().length) {
+              <div class="p-12 text-center">
+                <div
+                  class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand/15 text-2xl"
+                >
+                  🧩
+                </div>
+                <p class="mt-4 text-lg font-extrabold">No problems yet</p>
+                <p class="mt-1 text-sm text-muted">
+                  {{
+                    isAdmin()
+                      ? 'Add problems for your group to solve.'
+                      : 'The admin has not added problems yet.'
+                  }}
+                </p>
+                @if (isAdmin()) {
+                  <button
+                    type="button"
+                    (click)="openModal('problem')"
+                    class="mt-5 cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-bg shadow-lg shadow-brand/30"
+                  >
+                    + Add problem
+                  </button>
+                }
+              </div>
+            } @else {
+              <ul>
+                @for (p of problems(); track p.id; let i = $index) {
+                  <li
+                    class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-4 transition last:border-b-0 hover:bg-surface2/40"
+                  >
+                    <span
+                      class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand/15 text-[13px] font-extrabold text-brand"
+                      >{{ i + 1 }}</span
+                    >
+                    <div class="min-w-0 flex-1 basis-56">
+                      <a
+                        [routerLink]="['/problem', p.id]"
+                        [queryParams]="{ groupId: id() }"
+                        class="block truncate text-[15px] font-bold transition hover:text-brand"
+                        >{{ p.title }}</a
+                      >
+                      @if (p.topics.length) {
+                        <div class="mt-1.5 flex flex-wrap gap-1.5">
+                          @for (t of p.topics; track t) {
+                            <span
+                              class="rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-semibold text-muted"
+                              >{{ t }}</span
+                            >
+                          }
+                        </div>
+                      }
+                    </div>
+                    <span
+                      class="rounded-full px-3 py-1 text-[11.5px] font-bold ring-1"
+                      [class]="diff(p.difficulty).cls"
+                      >{{ diff(p.difficulty).label }}</span
+                    >
+                    <a
+                      [routerLink]="['/problem', p.id]"
+                      [queryParams]="{ groupId: id() }"
+                      class="rounded-xl bg-brand px-4 py-2 text-[12.5px] font-bold text-bg shadow-md shadow-brand/25 transition hover:-translate-y-0.5"
+                      >Solve</a
+                    >
+                  </li>
+                }
+              </ul>
+            }
+          }
+
+          <!-- ---------- MEMBERS ---------- -->
+          @if (tab() === 'members') {
+            @if (membersLoading()) {
+              <div class="grid gap-3 p-5">
+                @for (n of skeleton; track n) {
+                  <div class="h-14 animate-pulse rounded-2xl bg-surface2"></div>
+                }
+              </div>
+            } @else if (membersError()) {
+              <div class="p-10 text-center text-sm text-muted">
+                Could not load the members.
+                <button
+                  type="button"
+                  (click)="loadMembers()"
+                  class="cursor-pointer font-bold text-brand"
+                >
+                  Try again
+                </button>
+              </div>
+            } @else {
+              <div
+                class="hidden grid-cols-[48px_1fr_120px_130px] gap-4 border-b border-line px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted sm:grid"
+              >
+                <span>#</span><span>Member</span><span>Solved</span><span>Joined</span>
+              </div>
+              <ul>
+                @for (m of leaderboard(); track m.userId; let i = $index) {
+                  <li
+                    class="grid grid-cols-[40px_1fr_auto] items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3.5 last:border-b-0 sm:grid-cols-[48px_1fr_120px_130px]"
+                  >
+                    <span class="text-[13px] font-extrabold text-muted">{{ i + 1 }}</span>
+                    <span class="flex min-w-0 items-center gap-3">
+                      @if (thumb(m.photo, 80); as src) {
+                        <img
+                          [src]="src"
+                          [alt]="m.userName"
+                          width="40"
+                          height="40"
+                          loading="lazy"
+                          (error)="photoFailed(m.photo)"
+                          class="h-10 w-10 flex-none rounded-full object-cover ring-1 ring-line"
+                        />
+                      } @else {
+                        <span
+                          class="grid h-10 w-10 flex-none place-items-center rounded-full bg-gradient-to-br from-brand to-brand2 text-[14px] font-extrabold text-bg"
+                          >{{ initial(m.userName) }}</span
+                        >
+                      }
+                      <span class="min-w-0">
+                        <b class="block truncate text-[14px]">{{ m.userName }}</b>
+                        @if (isAdminRole(m)) {
+                          <small
+                            class="text-[10.5px] font-bold uppercase tracking-wider text-accent"
+                            >Admin</small
+                          >
+                        }
+                      </span>
+                    </span>
+                    <span class="text-[13px] font-bold"
+                      >{{ m.countProblemSolved }}
+                      <span class="font-medium text-muted">solved</span></span
+                    >
+                    <span class="col-span-3 text-[12px] text-muted sm:col-span-1">{{
+                      day(m.joinedAt)
+                    }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+
+          <!-- ---------- SUBMISSIONS ---------- -->
+          @if (tab() === 'submissions') {
+            @if (subsLoading() && !subs().length) {
+              <div class="grid gap-3 p-5">
+                @for (n of skeleton; track n) {
+                  <div class="h-14 animate-pulse rounded-2xl bg-surface2"></div>
+                }
+              </div>
+            } @else if (subsError()) {
+              <div class="p-10 text-center text-sm text-muted">
+                Could not load the submissions.
+                <button
+                  type="button"
+                  (click)="loadSubs()"
+                  class="cursor-pointer font-bold text-brand"
+                >
+                  Try again
+                </button>
+              </div>
+            } @else if (!subs().length) {
+              <div class="p-12 text-center">
+                <div
+                  class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand/15 text-2xl"
+                >
+                  🚀
+                </div>
+                <p class="mt-4 text-lg font-extrabold">No submissions yet</p>
+                <p class="mt-1 text-sm text-muted">
+                  Solutions sent by the members will show up here.
+                </p>
+              </div>
+            } @else {
+              <div class="overflow-x-auto" [class.opacity-60]="subsLoading()">
+                <div class="min-w-[640px]">
+                  <div
+                    class="grid grid-cols-[1.2fr_1.5fr_150px_140px] gap-4 border-b border-line px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted"
+                  >
+                    <span>Member</span><span>Problem</span><span>Status</span><span>Date</span>
+                  </div>
+                  @for (s of subs(); track s.submissionId) {
+                    <div
+                      class="grid grid-cols-[1.2fr_1.5fr_150px_140px] items-center gap-4 border-b border-line px-5 py-3.5 text-[13.5px] transition last:border-b-0 hover:bg-surface2/40"
+                    >
+                      <span class="flex min-w-0 items-center gap-3">
+                        <span
+                          class="grid h-8 w-8 flex-none place-items-center rounded-full bg-gradient-to-br from-brand to-brand2 text-[12px] font-extrabold text-bg"
+                          >{{ initial(s.userName) }}</span
+                        >
+                        <b class="truncate">{{ s.userName }}</b>
+                      </span>
+                      <a
+                        [routerLink]="['/problem', s.problemId]"
+                        [queryParams]="{ groupId: id() }"
+                        class="truncate font-semibold transition hover:text-brand"
+                        >{{ s.problemTitle }}</a
+                      >
+                      <span
+                        ><span
+                          class="inline-block rounded-full px-3 py-1 text-[11.5px] font-bold ring-1"
+                          [class]="toneClass(status(s.submissionStatus).tone)"
+                          >{{ status(s.submissionStatus).label }}</span
+                        ></span
+                      >
+                      <span class="text-[12.5px] text-muted">{{ dayTime(s.submittedAt) }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+              @if (subsPages() > 1) {
+                <div class="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+                  <small class="text-[12px] text-muted"
+                    >Page {{ subsPage() }} of {{ subsPages() }} ·
+                    {{ subsTotal() }} submissions</small
+                  >
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      (click)="goSubsPage(subsPage() - 1)"
+                      [disabled]="subsPage() === 1"
+                      class="cursor-pointer rounded-xl border border-line px-4 py-1.5 text-[12.5px] font-bold transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      (click)="goSubsPage(subsPage() + 1)"
+                      [disabled]="subsPage() === subsPages()"
+                      class="cursor-pointer rounded-xl border border-line px-4 py-1.5 text-[12.5px] font-bold transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              }
+            }
+          }
+
+          <!-- ---------- REQUESTS (admin) ---------- -->
+          @if (tab() === 'requests') {
+            @if (requestsLoading()) {
+              <div class="grid gap-3 p-5">
+                @for (n of skeleton; track n) {
+                  <div class="h-14 animate-pulse rounded-2xl bg-surface2"></div>
+                }
+              </div>
+            } @else if (requestsError()) {
+              <div class="p-10 text-center text-sm text-muted">
+                Could not load the requests.
+                <button
+                  type="button"
+                  (click)="loadRequests()"
+                  class="cursor-pointer font-bold text-brand"
+                >
+                  Try again
+                </button>
+              </div>
+            } @else if (!requests().length) {
+              <div class="p-12 text-center">
+                <div
+                  class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand/15 text-2xl"
+                >
+                  📭
+                </div>
+                <p class="mt-4 text-lg font-extrabold">No pending requests</p>
+                <p class="mt-1 text-sm text-muted">People who ask to join will appear here.</p>
+              </div>
+            } @else {
+              <ul>
+                @for (r of requests(); track r.userId) {
+                  <li
+                    class="flex flex-wrap items-center gap-4 border-b border-line px-5 py-3.5 last:border-b-0"
+                  >
+                    @if (thumb(r.photo, 80); as src) {
+                      <img
+                        [src]="src"
+                        [alt]="r.userName"
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        (error)="photoFailed(r.photo)"
+                        class="h-10 w-10 flex-none rounded-full object-cover ring-1 ring-line"
+                      />
+                    } @else {
+                      <span
+                        class="grid h-10 w-10 flex-none place-items-center rounded-full bg-gradient-to-br from-brand to-brand2 text-[14px] font-extrabold text-bg"
+                        >{{ initial(r.userName) }}</span
+                      >
+                    }
+                    <span class="min-w-0 flex-1 basis-40">
+                      <b class="block truncate text-[14px]">{{ r.userName }}</b>
+                      @if (r.requestedAt) {
+                        <small class="text-[11.5px] text-muted"
+                          >Requested {{ day(r.requestedAt) }}</small
+                        >
+                      }
+                    </span>
+                    <button
+                      type="button"
+                      (click)="reject(r)"
+                      [disabled]="busyUser() !== null"
+                      class="cursor-pointer rounded-xl border border-red-500/40 px-4 py-2 text-[12.5px] font-bold text-red-500 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      type="button"
+                      (click)="approve(r)"
+                      [disabled]="busyUser() !== null"
+                      class="cursor-pointer rounded-xl bg-brand px-4 py-2 text-[12.5px] font-bold text-bg shadow-md shadow-brand/25 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                    >
+                      {{ busyUser() === r.userId ? 'Working…' : 'Approve' }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </div>
+      }
+    }
+  </div>
+</section>
+
+<!-- ===================== MODALS ===================== -->
+@if (modal(); as m) {
+  <div
+    class="fixed inset-0 z-[1000] grid place-items-center overflow-y-auto p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <button
+      type="button"
+      class="fixed inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+      aria-label="Close"
+      (click)="closeModal()"
+    ></button>
+
+    <form
+      (submit)="$event.preventDefault(); m === 'problem' ? submitProblems() : submitMember()"
+      novalidate
+      class="relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft"
+      [class]="m === 'problem' ? 'max-w-[560px]' : 'max-w-[460px]'"
+    >
+      <div
+        class="relative flex-none border-b border-line bg-gradient-to-br from-brand/15 via-surface to-accent/10 px-6 py-5"
+      >
+        <h2 id="modal-title" class="text-[21px] font-extrabold tracking-tight">
+          {{ m === 'problem' ? 'Add problems' : 'Add member' }}
+        </h2>
+        <p class="mt-0.5 text-[13px] text-muted">
+          {{
+            m === 'problem'
+              ? 'Search and tick the problems to add to this group.'
+              : 'Enter the username of the person to add.'
+          }}
+        </p>
+        <button
+          type="button"
+          (click)="closeModal()"
+          aria-label="Close"
+          class="absolute right-4 top-4 grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink"
+        >
+          ✕
+        </button>
+      </div>
+
+      @if (m === 'problem') {
+        <div class="flex-none px-5 pt-5">
+          <label class="relative block">
+            <span class="sr-only">Search problems</span>
+            <svg
+              class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="problem-search"
+              type="search"
+              [value]="pickQuery()"
+              (input)="onPickSearch($any($event.target).value)"
+              placeholder="Search problems…"
+              autocomplete="off"
+              class="w-full rounded-2xl border border-line bg-bg/60 py-3 pl-11 pr-4 text-[14px] outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+            />
+          </label>
+        </div>
+
+        <div
+          class="min-h-[180px] flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+          [class.opacity-60]="pickLoading() && pickItems().length"
+        >
+          @if (pickLoading() && !pickItems().length) {
+            <div class="grid gap-2.5">
+              @for (n of skeleton; track n) {
+                <div class="h-14 animate-pulse rounded-2xl bg-surface2"></div>
+              }
+            </div>
+          } @else if (pickError()) {
+            <p class="py-10 text-center text-sm text-muted">
+              Could not load the problems.
+              <button
+                type="button"
+                (click)="loadPicker(true)"
+                class="cursor-pointer font-bold text-brand"
+              >
+                Try again
+              </button>
+            </p>
+          } @else if (!pickItems().length) {
+            <p class="py-10 text-center text-sm text-muted">
+              No problems match "{{ pickQuery() }}".
+            </p>
+          } @else {
+            <ul class="grid gap-2.5">
+              @for (p of pickItems(); track p.id) {
+                @let added = existingIds().has(p.id);
+                @let on = selected().has(p.id);
+                <li>
+                  <label
+                    class="relative flex items-center gap-3.5 rounded-2xl border px-4 py-3 transition"
+                    [class]="
+                      added
+                        ? 'cursor-not-allowed border-line bg-surface2/30 opacity-60'
+                        : on
+                          ? 'cursor-pointer border-brand bg-brand/10'
+                          : 'cursor-pointer border-transparent bg-surface2/60 hover:border-brand/50'
+                    "
+                  >
+                    <input
+                      type="checkbox"
+                      class="peer sr-only"
+                      [checked]="added || on"
+                      [disabled]="added"
+                      (change)="togglePick(p.id)"
+                    />
+                    <span
+                      class="grid h-5 w-5 flex-none place-items-center rounded-md border-2 text-[12px] font-extrabold leading-none text-bg transition peer-focus-visible:ring-4 peer-focus-visible:ring-brand/30"
+                      [class]="added || on ? 'border-brand bg-brand' : 'border-line bg-surface'"
+                      >{{ added || on ? '✓' : '' }}</span
+                    >
+                    <span class="min-w-0 flex-1">
+                      <b class="block truncate text-[14px]">{{ p.title }}</b>
+                      <small class="text-[11px] text-muted">#{{ p.id }}</small>
+                    </span>
+                    @if (added) {
+                      <span
+                        class="rounded-full bg-surface2 px-2.5 py-0.5 text-[10.5px] font-bold text-muted"
+                        >Added</span
+                      >
+                    }
+                    <span
+                      class="rounded-full px-3 py-1 text-[11.5px] font-bold ring-1"
+                      [class]="diff(p.difficulty).cls"
+                      >{{ diff(p.difficulty).label }}</span
+                    >
+                  </label>
+                </li>
+              }
+            </ul>
+            @if (pickHasMore()) {
+              <button
+                type="button"
+                (click)="loadPicker(false)"
+                [disabled]="pickLoading()"
+                class="mx-auto mt-4 block cursor-pointer rounded-xl border border-line px-5 py-2 text-[12.5px] font-bold transition hover:border-brand hover:text-brand disabled:opacity-50"
+              >
+                {{ pickLoading() ? 'Loading…' : 'Load more' }}
+              </button>
+            }
+          }
+        </div>
+      } @else {
+        <div class="grid gap-4 px-6 py-6">
+          <div>
+            <label for="member-name" class="text-[12.5px] font-bold">Username</label>
+            <input
+              id="member-name"
+              type="text"
+              [value]="userName()"
+              (input)="userName.set($any($event.target).value)"
+              placeholder="e.g. ahmedelsherbiny"
+              autocomplete="off"
+              class="mt-1.5 w-full rounded-xl border border-line bg-bg/60 px-4 py-3 text-[14px] outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+            />
+          </div>
+        </div>
+      }
+
+      @if (modalError()) {
+        <p
+          class="mx-5 mb-4 flex-none rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-[13px] font-semibold text-red-500"
+          role="alert"
+        >
+          {{ modalError() }}
+        </p>
+      }
+
+      <div class="flex flex-none items-center gap-3 border-t border-line bg-surface2/40 px-6 py-4">
+        @if (m === 'problem') {
+          <span class="mr-auto text-[12.5px] text-muted">
+            @if (selectedCount()) {
+              <b class="text-ink">{{ selectedCount() }}</b> selected ·
+              <button
+                type="button"
+                (click)="clearPicks()"
+                class="cursor-pointer font-bold text-brand"
+              >
+                Clear
+              </button>
+            } @else {
+              Nothing selected
+            }
+          </span>
+        } @else {
+          <span class="mr-auto"></span>
+        }
+        <button
+          type="button"
+          (click)="closeModal()"
+          [disabled]="saving()"
+          class="cursor-pointer rounded-xl border border-line bg-surface px-5 py-2.5 text-[13px] font-bold transition hover:border-brand hover:text-brand disabled:opacity-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="saving() || (m === 'problem' && !selectedCount())"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-6 py-2.5 text-[13px] font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+        >
+          @if (saving()) {
+            <span
+              class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-bg/40 border-t-bg"
+            ></span>
+            Saving…
+          } @else {
+            {{
+              m === 'problem'
+                ? selectedCount()
+                  ? 'Add ' + selectedCount() + ' problem' + (selectedCount() === 1 ? '' : 's')
+                  : 'Add problems'
+                : 'Add member'
+            }}
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+}
+
+<app-footer></app-footer>

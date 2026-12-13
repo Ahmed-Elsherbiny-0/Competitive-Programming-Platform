@@ -64,7 +64,7 @@ namespace Application.Auth.Commands.CreateRefreshToken
             _context.Update(user);
             await _context.SaveChangesAsync(cancellationToken);
             var photo = user.Photo;
-            var response = new AuthResponseDto(user.Id, user.Email!, user.FirstName, photo?.Url, photo?.PublicId, user.LastName, newToken, expiresIn, newRefreshToken, refreshTokenExpiration);
+            var response = new AuthResponseDto(user.Id, user.Email!,user.UserName, user.FirstName, photo?.Url, photo?.PublicId, user.LastName,user.PlanId, newToken, expiresIn, newRefreshToken, refreshTokenExpiration);
 
             var accessTokenCookieOptions = new CookieOptions
             {

@@ -20,7 +20,11 @@ namespace Application.Problems.Commands.CreateProblem
             RuleFor(x => x.Difficulty).IsInEnum();
             RuleFor(x => x.TimeLimitMs).InclusiveBetween(100, 10000);
             RuleFor(x => x.MemoryLimitMb).InclusiveBetween(16, 1024);
-            RuleFor(x => x.TopicId).GreaterThan(0).When(x => x.TopicId.HasValue);
+            RuleFor(x => x.TopicIds).NotNull();
+            RuleFor(x => x.TopicIds)
+                .Must(l => l.Distinct().Count() == l.Count)
+                .When(x => x.TopicIds is { Count: > 0 })
+                .WithMessage("Duplicate topics.");
 
             RuleFor(x => x.TestCases).NotEmpty()
                 .WithMessage("At least one test case is required.");

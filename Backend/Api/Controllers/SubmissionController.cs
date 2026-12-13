@@ -2,6 +2,8 @@
 using Api.Extensions;
 using Application.Submissions.Commands.CreateSubmission;
 using Application.Submissions.Queries;
+using Application.Submissions.Queries.GetLeaderboard;
+using Application.Submissions.Queries.GetSubmission;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -23,17 +25,25 @@ namespace Api.Controllers
 
             var res = await _mediator.Send(new CreateSubmissionCommand(userId, dto), ct);
             return res.IsSuccess
-                ? Accepted(new { submissionId = res.Value })
+                ? Accepted(new { Id = res.Value })
                 : res.ToProblem();
         }
 
         [Authorize]
         [HttpGet("get-submission/{id}")]
-        public async Task<IActionResult> Get(int id, CancellationToken ct)
+        public async Task<IActionResult> GetSubmision(int id, CancellationToken ct)
         {
             var userId = User.GetUserId();
             var res = await _mediator.Send(new GetSubmissionQuery(id, userId!), ct);
             return res.IsSuccess ? Ok(res.Value) : res.ToProblem();
         }
+        [HttpGet("get-leaderboard")]
+        public async Task<IActionResult> GetLeaderboard([FromQuery]LeaderBoardParams parms, CancellationToken ct)
+        {
+            
+            var res = await _mediator.Send(new GetLeaderboardQuery(parms), ct);
+            return res.IsSuccess ? Ok(res.Value) : res.ToProblem();
+        }
+
     }
 }

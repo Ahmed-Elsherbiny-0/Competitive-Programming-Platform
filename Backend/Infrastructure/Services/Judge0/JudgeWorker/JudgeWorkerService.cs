@@ -33,13 +33,14 @@ namespace Infrastructure.Services.Judge0.JudgeWorker
                                 .Where(s => s.Verdict == Verdict.Pending)
                                 .OrderBy(s => s.Id)
                                 .FirstOrDefaultAsync(stop);
-                    if (sub is null) { await Task.Delay(1000, stop); continue; }
+                    if (sub is null) { await Task.Delay(10000, stop); continue; }
 
                     sub.Verdict = Verdict.Running;
                     await db.SaveChangesAsync(stop);
 
                     await JudgeOne(sub, judge, stop);
                     await db.SaveChangesAsync(stop);
+                    
                 }
                 catch (Exception ex)
                 {

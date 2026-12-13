@@ -8,6 +8,6 @@ using System.Threading.Tasks;
 namespace Application.Dtos.Auth
 {
     public record AuthResponseDto
-    (string Id,string Email,string FristName,string PictureUrl, string PicturePublicId,
-        string LastName,string Token,int ExpiresIn,string refreshToken, DateTime RefreshTokenExpiration);
+    (string Id,string Email,string Username,string FristName,string PictureUrl, string PicturePublicId,
+        string LastName,int? PlanId,string Token,int ExpiresIn,string refreshToken, DateTime RefreshTokenExpiration);
 }   

@@ -22,10 +22,7 @@ namespace Infrastructure.Data.EntitiesConfigurations
             b.HasMany(x => x.TestCases)
    .WithOne(t => t.Problem)
    .HasForeignKey(t => t.ProblemId);
-
-            b.HasOne(x => x.Topic)
-        .WithMany(t => t.Problems)
-        .HasForeignKey(x => x.TopicId).OnDelete(DeleteBehavior.SetNull);
+            b.HasMany(x => x.Topics).WithMany(x => x.Problems);
         }
     }
 }

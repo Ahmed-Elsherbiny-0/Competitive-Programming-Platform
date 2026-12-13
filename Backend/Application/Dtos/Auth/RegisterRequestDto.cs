@@ -11,7 +11,7 @@ namespace Application.Dtos.Auth
         string Password,
        string  FirstName,
        string LastName,
-       string Country,
+       string? Country,
        string Username,
    PhotoDto? Photo
         );

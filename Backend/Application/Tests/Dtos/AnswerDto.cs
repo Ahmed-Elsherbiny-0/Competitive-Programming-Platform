@@ -6,5 +6,5 @@ using System.Threading.Tasks;
 
 namespace Application.Tests.Dtos
 {
-    public  record AnswerDto(string Content);
+    public  record AnswerDto(string Content,bool IsCorrect,string Explanation);
 }

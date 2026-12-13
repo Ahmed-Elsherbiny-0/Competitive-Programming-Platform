@@ -12,7 +12,9 @@ namespace Domain.Entities
        
         public string Url { get; set; }
         public string PublicId { get; set; }
-        public ApplicationUser ApplicationUser {  get; set; }
-        public string ApplicationUserId { get; set; }
+        public ApplicationUser? ApplicationUser {  get; set; }
+        public string? ApplicationUserId { get; set; }
+        public Group? Group { get; set; }
+        public int? GroupId { get; set; }
     }
 }

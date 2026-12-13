@@ -1,0 +1,541 @@
+<app-header></app-header>
+<section class="relative isolate overflow-hidden">
+  <!-- soft glows (same as the other pages) -->
+  <div
+    class="pointer-events-none absolute -right-32 -top-24 -z-10 h-[460px] w-[460px] rounded-full bg-brand2/20 blur-[110px]"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-40 top-[520px] -z-10 h-[380px] w-[380px] rounded-full bg-accent/15 blur-[110px]"
+  ></div>
+
+  <div class="mx-auto max-w-[1500px] px-4 pb-8 pt-5 sm:px-5">
+    @if (error()) {
+      <div
+        class="mx-auto mt-16 max-w-md rounded-3xl border border-red-500/40 bg-red-500/10 p-8 text-center"
+      >
+        <p class="text-lg font-bold">{{ error() }}</p>
+        <button
+          type="button"
+          (click)="loadProblem()"
+          class="mt-5 cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-bg"
+        >
+          Try again
+        </button>
+      </div>
+    } @else {
+      <!-- mobile switch -->
+      <div
+        class="mb-3 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1 lg:hidden"
+        role="tablist"
+      >
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mobileTab() === 'problem'"
+          (click)="mobileTab.set('problem')"
+          class="cursor-pointer rounded-xl py-2 text-[13px] font-bold transition"
+          [class]="mobileTab() === 'problem' ? 'bg-brand text-bg' : 'text-muted'"
+        >
+          Problem
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mobileTab() === 'code'"
+          (click)="mobileTab.set('code')"
+          class="cursor-pointer rounded-xl py-2 text-[13px] font-bold transition"
+          [class]="mobileTab() === 'code' ? 'bg-brand text-bg' : 'text-muted'"
+        >
+          Code
+        </button>
+      </div>
+
+      <div class="grid gap-4 lg:h-[calc(100vh-8.5rem)] lg:min-h-[620px] lg:grid-cols-2">
+        <!-- ===================== LEFT: problem ===================== -->
+        <section
+          class="min-h-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft lg:flex"
+          [class]="mobileTab() === 'problem' ? 'flex' : 'hidden'"
+        >
+          <!-- tabs -->
+          <div
+            class="flex flex-none items-center gap-1 border-b border-line bg-surface2/50 px-3 py-2"
+            role="tablist"
+          >
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="leftTab() === 'description'"
+              (click)="leftTab.set('description')"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13px] font-bold transition"
+              [class]="
+                leftTab() === 'description' ? 'bg-brand/15 text-brand' : 'text-muted hover:text-ink'
+              "
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 3v5h5" />
+              </svg>
+              Description
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="leftTab() === 'submissions'"
+              (click)="leftTab.set('submissions')"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13px] font-bold transition"
+              [class]="
+                leftTab() === 'submissions' ? 'bg-brand/15 text-brand' : 'text-muted hover:text-ink'
+              "
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              Submissions
+              @if (history().length) {
+                <span class="rounded-full bg-surface px-1.5 text-[10.5px] ring-1 ring-line">{{
+                  history().length
+                }}</span>
+              }
+            </button>
+          </div>
+
+          <div class="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+            @if (loading()) {
+              <div class="h-8 w-2/3 animate-pulse rounded-lg bg-surface2"></div>
+              <div class="mt-4 flex gap-2">
+                <div class="h-6 w-16 animate-pulse rounded-full bg-surface2"></div>
+                <div class="h-6 w-20 animate-pulse rounded-full bg-surface2"></div>
+              </div>
+              <div class="mt-8 h-4 w-full animate-pulse rounded bg-surface2"></div>
+              <div class="mt-3 h-4 w-5/6 animate-pulse rounded bg-surface2"></div>
+              <div class="mt-3 h-4 w-2/3 animate-pulse rounded bg-surface2"></div>
+            } @else if (problem(); as p) {
+              @if (leftTab() === 'description') {
+                <!-- title -->
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-muted"
+                    >Problem {{ p.id }}</span
+                  >
+                  @if (groupId(); as g) {
+                    <span
+                      class="rounded-full border border-line bg-surface2/60 px-2.5 py-0.5 text-[10.5px] font-bold text-brand"
+                      >Group #{{ g }}</span
+                    >
+                  }
+                </div>
+                <h1
+                  class="mt-1 text-[clamp(22px,2.4vw,30px)] font-extrabold leading-tight tracking-tight"
+                >
+                  {{ p.title }}
+                </h1>
+
+                <!-- chips -->
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  @if (difficulty(); as d) {
+                    <span
+                      class="rounded-full px-3 py-1 text-[11.5px] font-bold ring-1"
+                      [class]="d.cls"
+                      >{{ d.label }}</span
+                    >
+                  }
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface2/60 px-3 py-1 text-[11.5px] font-semibold text-muted"
+                  >
+                    <svg
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="13" r="8" />
+                      <path d="M12 9v4l2 2M9 2h6" />
+                    </svg>
+                    {{ p.timeLimitMs }} ms
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface2/60 px-3 py-1 text-[11.5px] font-semibold text-muted"
+                  >
+                    <svg
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="4" y="4" width="16" height="16" rx="2" />
+                      <path d="M9 9h6v6H9z" />
+                    </svg>
+                    {{ p.memoryLimitMb }} MB
+                  </span>
+                  @if (accepted() > 0) {
+                    <span
+                      class="rounded-full bg-green-500/15 px-3 py-1 text-[11.5px] font-bold text-green-500 ring-1 ring-green-500/30"
+                      >✓ Solved</span
+                    >
+                  }
+                  @for (tp of p.topics; track tp) {
+                    <span
+                      class="rounded-full bg-brand/15 px-3 py-1 text-[11.5px] font-bold text-brand ring-1 ring-brand/30"
+                      >{{ tp }}</span
+                    >
+                  }
+                </div>
+
+                <!-- statement -->
+                <markdown class="markdown-body mt-6 block" [data]="p.statement"></markdown>
+
+                <div class="mt-6 grid gap-4">
+                  <div class="rounded-2xl border border-line bg-bg/60 p-4">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-muted">
+                      Input format
+                    </h2>
+                    <markdown class="markdown-body mt-2 block" [data]="p.inputFormat"></markdown>
+                  </div>
+                  <div class="rounded-2xl border border-line bg-bg/60 p-4">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-muted">
+                      Output format
+                    </h2>
+                    <markdown class="markdown-body mt-2 block" [data]="p.outputFormat"></markdown>
+                  </div>
+                  @if (constraintLines().length) {
+                    <div class="rounded-2xl border border-line bg-bg/60 p-4">
+                      <h2 class="text-[11px] font-bold uppercase tracking-widest text-muted">
+                        Constraints
+                      </h2>
+                      <ul class="mt-2.5 grid gap-2">
+                        @for (c of constraintLines(); track $index) {
+                          <li>
+                            <code
+                              class="rounded-lg border border-line bg-surface2 px-2.5 py-1 font-mono text-[13px]"
+                              >{{ c }}</code
+                            >
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+
+                  <!-- sample test cases -->
+                  @for (c of samples(); track c.id; let i = $index) {
+                    <div class="overflow-hidden rounded-2xl border border-line bg-bg/60">
+                      <div
+                        class="flex items-center justify-between border-b border-line bg-surface2/50 px-4 py-2"
+                      >
+                        <h2 class="text-[11px] font-bold uppercase tracking-widest text-muted">
+                          Example {{ i + 1 }}
+                        </h2>
+                        <button
+                          type="button"
+                          (click)="copy(show(c.input), c.id)"
+                          class="cursor-pointer rounded-lg border border-line px-2.5 py-0.5 text-[11px] font-bold text-muted transition hover:border-brand hover:text-brand"
+                        >
+                          {{ copiedId() === c.id ? '✓ Copied' : 'Copy input' }}
+                        </button>
+                      </div>
+                      <div class="grid gap-3 p-4 sm:grid-cols-2">
+                        <div>
+                          <small
+                            class="text-[10.5px] font-bold uppercase tracking-widest text-muted"
+                            >Input</small
+                          >
+                          <pre
+                            class="mt-1.5 overflow-x-auto rounded-xl border border-line bg-surface2/60 px-3 py-2 font-mono text-[13px] leading-6"
+                            >{{ show(c.input) }}</pre
+                          >
+                        </div>
+                        <div>
+                          <small
+                            class="text-[10.5px] font-bold uppercase tracking-widest text-muted"
+                            >Output</small
+                          >
+                          <pre
+                            class="mt-1.5 overflow-x-auto rounded-xl border border-line bg-surface2/60 px-3 py-2 font-mono text-[13px] leading-6"
+                            >{{ show(c.expectedOutput) }}</pre
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (hiddenCount() > 0) {
+                    <p class="text-center text-[12px] text-muted">
+                      + {{ hiddenCount() }} hidden test
+                      {{ hiddenCount() === 1 ? 'case' : 'cases' }} used when you submit
+                    </p>
+                  }
+                </div>
+              } @else {
+                <!-- submissions list -->
+                <div class="flex items-center justify-between">
+                  <h2 class="text-[11px] font-bold uppercase tracking-widest text-muted">
+                    Your submissions
+                  </h2>
+                  <button
+                    type="button"
+                    (click)="refreshHistory()"
+                    class="cursor-pointer rounded-lg border border-line px-2.5 py-1 text-[11.5px] font-bold text-muted transition hover:border-brand hover:text-brand"
+                  >
+                    Refresh
+                  </button>
+                </div>
+
+                @if (!history().length) {
+                  <div class="mt-12 text-center">
+                    <div
+                      class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-brand/15 text-xl"
+                    >
+                      🚀
+                    </div>
+                    <p class="mt-3 font-bold">No submissions yet</p>
+                    <p class="mt-1 text-sm text-muted">Write your solution and hit Submit.</p>
+                  </div>
+                } @else {
+                  <div class="mt-3 grid gap-2">
+                    @for (s of history(); track s.id) {
+                      <button
+                        type="button"
+                        (click)="openSubmission(s)"
+                        class="grid cursor-pointer grid-cols-[1fr_auto] items-center gap-x-4 rounded-2xl border border-line bg-bg/60 px-4 py-3 text-left transition hover:border-brand/60"
+                      >
+                        <span class="min-w-0">
+                          <b
+                            class="text-[13.5px]"
+                            [class]="
+                              verdictOf(s.verdict).tone === 'ok'
+                                ? 'text-green-500'
+                                : verdictOf(s.verdict).tone === 'pending'
+                                  ? 'text-amber-500'
+                                  : 'text-red-500'
+                            "
+                            >{{ verdictOf(s.verdict).label }}</b
+                          >
+                          <small class="mt-0.5 block text-[11.5px] text-muted"
+                            >{{ langLabel(s.language) }} · {{ ago(s.createdAt) }}</small
+                          >
+                        </span>
+                        <span class="flex gap-2 text-[11.5px] font-semibold text-muted">
+                          <span class="rounded-md bg-surface2 px-2 py-1"
+                            >{{ s.timeMs ?? '-' }} ms</span
+                          >
+                          <span class="rounded-md bg-surface2 px-2 py-1">{{ mb(s.memoryKb) }}</span>
+                        </span>
+                      </button>
+                    }
+                  </div>
+                }
+              }
+            }
+          </div>
+        </section>
+
+        <!-- ===================== RIGHT: editor ===================== -->
+        <section
+          class="min-h-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft lg:flex"
+          [class]="mobileTab() === 'code' ? 'flex' : 'hidden'"
+        >
+          <!-- toolbar -->
+          <div
+            class="flex flex-none flex-wrap items-center gap-2 border-b border-line bg-surface2/50 px-3 py-2"
+          >
+            <div class="relative">
+              <button
+                type="button"
+                (click)="langMenu.set(!langMenu())"
+                [attr.aria-expanded]="langMenu()"
+                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-1.5 text-[13px] font-bold transition hover:border-brand hover:text-brand"
+              >
+                <span class="h-2 w-2 rounded-full bg-brand"></span>{{ language().label
+                }}<span aria-hidden="true" class="text-muted">▾</span>
+              </button>
+              @if (langMenu()) {
+                <button
+                  type="button"
+                  class="fixed inset-0 z-10 cursor-default"
+                  aria-label="Close menu"
+                  (click)="langMenu.set(false)"
+                ></button>
+                <div
+                  class="absolute left-0 z-20 mt-2 w-40 rounded-2xl border border-line bg-surface p-1.5 shadow-soft"
+                >
+                  @for (l of languages; track l.id) {
+                    <button
+                      type="button"
+                      (click)="chooseLang(l.key)"
+                      class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition hover:bg-surface2"
+                      [class]="l.key === langKey() ? 'bg-brand/10 text-brand' : ''"
+                    >
+                      {{ l.label }}
+                      @if (l.key === langKey()) {
+                        <span>✓</span>
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <button
+              type="button"
+              (click)="resetCode()"
+              title="Reset to starter code"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-[12.5px] font-bold text-muted transition hover:border-brand hover:text-brand"
+            >
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              Reset
+            </button>
+
+            <button
+              type="button"
+              (click)="submit()"
+              [disabled]="submitting() || loading() || !problem()"
+              class="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 py-2 text-[13px] font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+            >
+              @if (submitting()) {
+                <span
+                  class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-bg/40 border-t-bg"
+                ></span>
+                Judging…
+              } @else {
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                Submit
+              }
+            </button>
+          </div>
+
+          <!-- editor (always in the DOM so it keeps its state) -->
+          <div #editorHost class="min-h-[320px] flex-1 overflow-hidden bg-bg/50"></div>
+
+          <!-- result -->
+          <div
+            class="max-h-[44%] min-h-[110px] flex-none overflow-y-auto border-t border-line bg-surface2/30 p-4"
+            aria-live="polite"
+          >
+            @if (resultVerdict(); as v) {
+              @let r = result()!;
+              <div class="flex flex-wrap items-center gap-3">
+                @if (v.tone === 'pending') {
+                  <span
+                    class="h-4 w-4 animate-spin rounded-full border-2 border-amber-500/40 border-t-amber-500"
+                  ></span>
+                }
+                <h2
+                  class="text-[19px] font-extrabold"
+                  [class]="
+                    v.tone === 'ok'
+                      ? 'text-green-500'
+                      : v.tone === 'pending'
+                        ? 'text-amber-500'
+                        : 'text-red-500'
+                  "
+                >
+                  {{ v.label }}
+                </h2>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1"
+                  [class]="toneClass(v.tone)"
+                  >{{ langLabel(r.language) }}</span
+                >
+                @if (r.id) {
+                  <small class="ml-auto text-[11.5px] text-muted"
+                    >#{{ r.id }} · {{ ago(r.createdAt) }}</small
+                  >
+                }
+              </div>
+
+              @if (v.tone !== 'pending') {
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                  <div class="rounded-2xl border border-line bg-surface p-3">
+                    <small class="text-[10.5px] font-bold uppercase tracking-widest text-muted"
+                      >Runtime</small
+                    >
+                    <p class="mt-0.5 text-[17px] font-extrabold">
+                      {{ r.timeMs ?? '-' }}
+                      <span class="text-[12px] font-semibold text-muted">ms</span>
+                    </p>
+                  </div>
+                  <div class="rounded-2xl border border-line bg-surface p-3">
+                    <small class="text-[10.5px] font-bold uppercase tracking-widest text-muted"
+                      >Memory</small
+                    >
+                    <p class="mt-0.5 text-[17px] font-extrabold">{{ mb(r.memoryKb) }}</p>
+                  </div>
+                </div>
+              }
+
+              @if (r.failedTestCaseOrder !== null) {
+                <p
+                  class="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[13px] font-semibold text-red-500"
+                >
+                  Failed on test case #{{ r.failedTestCaseOrder }}
+                </p>
+              }
+              @if (r.sourceCode) {
+                <button
+                  type="button"
+                  (click)="loadCode(r)"
+                  class="mt-3 cursor-pointer rounded-xl border border-line bg-surface px-3.5 py-1.5 text-[12.5px] font-bold transition hover:border-brand hover:text-brand"
+                >
+                  ↩ Load this code in the editor
+                </button>
+              }
+              @if (r.compilerOutput) {
+                <pre
+                  class="mt-3 max-h-48 overflow-auto rounded-xl border border-line bg-bg p-3 font-mono text-[12.5px] leading-5 whitespace-pre-wrap"
+                  >{{ r.compilerOutput }}</pre
+                >
+              }
+            } @else {
+              <div
+                class="flex h-full min-h-[80px] flex-col items-center justify-center text-center"
+              >
+                <p class="text-[13.5px] font-bold">Ready when you are</p>
+                <p class="mt-1 text-[12.5px] text-muted">
+                  Submit your code to see the verdict, runtime and memory.
+                </p>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+  </div>
+</section>
+<app-footer></app-footer>

@@ -16,6 +16,6 @@ namespace Application.Problems.Dtos
     ProblemDifficulty Difficulty,
     int TimeLimitMs,
     int MemoryLimitMb,
-    int? TopicId,
+    List<int> TopicIds,
     List<CreateTestCaseDto> TestCases);
 }

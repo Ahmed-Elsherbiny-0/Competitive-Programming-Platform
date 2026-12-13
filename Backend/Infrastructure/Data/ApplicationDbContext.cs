@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces;
+using Application.Submissions.Queries.GetLeaderboard;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -21,12 +22,13 @@ namespace Infrastructure.Data
         public DbSet<Test>Tests { get; set; }
         public DbSet<Answer>Answers { get; set; }
         public DbSet<VoteAnswer>VoteAnswers { get; set; }
-
+        public DbSet<LeaderboardDto> Leaderboard { get; set; }
+        public DbSet<Problem> Problems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
+            builder.Entity<LeaderboardDto>().HasNoKey().ToView(null);
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         }

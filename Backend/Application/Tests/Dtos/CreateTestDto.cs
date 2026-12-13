@@ -6,5 +6,5 @@ using System.Threading.Tasks;
 
 namespace Application.Tests.Dtos
 {
-    public  record TestDto(int TopicId,string Title ,List<QuestionDto> Questions);
+    public  record TestDto(int Id,int TopicId,string Title ,List<QuestionDto> Questions);
 }

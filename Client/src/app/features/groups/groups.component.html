@@ -1,0 +1,504 @@
+<app-header></app-header>
+<section class="relative isolate overflow-hidden">
+  <!-- soft glows -->
+  <div
+    class="pointer-events-none absolute -right-32 -top-24 -z-10 h-[460px] w-[460px] rounded-full bg-brand2/20 blur-[110px]"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-40 top-[520px] -z-10 h-[380px] w-[380px] rounded-full bg-accent/15 blur-[110px]"
+  ></div>
+
+  <div class="mx-auto max-w-[1100px] px-4 pb-12 pt-8 sm:px-5">
+    <!-- ===================== HERO ===================== -->
+    <div
+      class="rounded-3xl border border-line bg-gradient-to-br from-brand/10 via-surface to-accent/10 p-6 shadow-soft sm:p-8"
+    >
+      <span
+        class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-brand"
+        >Communities</span
+      >
+      <h1 class="mt-3 text-[clamp(26px,4vw,38px)] font-extrabold leading-tight tracking-tight">
+        {{ tab() === 'mine' ? 'Your groups' : 'Explore groups' }}
+      </h1>
+      <p class="mt-1.5 max-w-xl text-[14.5px] text-muted">
+        Collaborate with peers, track your progress, and grow together.
+      </p>
+    </div>
+
+    @if (notice(); as n) {
+      <div
+        class="mt-4 flex items-center gap-3 rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-[13.5px] font-semibold text-green-500"
+        role="status"
+      >
+        <span aria-hidden="true">✓</span> {{ n }}
+      </div>
+    }
+
+    <!-- ===================== TOOLBAR ===================== -->
+    <div class="mt-5 flex flex-wrap items-center gap-3">
+      <label class="relative min-w-[220px] flex-1">
+        <span class="sr-only">Search groups</span>
+        <svg
+          class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          type="search"
+          [value]="search()"
+          (input)="onSearch($any($event.target).value)"
+          placeholder="Search groups…"
+          class="w-full rounded-2xl border border-line bg-surface py-3 pl-11 pr-4 text-[14px] outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+        />
+      </label>
+
+      <button
+        type="button"
+        (click)="openCreate()"
+        class="inline-flex cursor-pointer items-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand to-brand2 px-5 py-3 text-[13.5px] font-extrabold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand/40"
+      >
+        <span class="grid h-5 w-5 place-items-center rounded-full bg-bg/25 text-[15px] leading-none"
+          >+</span
+        >
+        Create group
+      </button>
+    </div>
+
+    <!-- tabs: only for signed-in users -->
+    @if (loggedIn()) {
+      <div
+        class="mt-4 inline-flex rounded-2xl border border-line bg-surface p-1"
+        role="tablist"
+        aria-label="Groups filter"
+      >
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'mine'"
+          (click)="setTab('mine')"
+          class="cursor-pointer rounded-xl px-5 py-2 text-[13px] font-bold transition"
+          [class]="tab() === 'mine' ? 'bg-brand text-bg shadow' : 'text-muted hover:text-ink'"
+        >
+          My groups
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'all'"
+          (click)="setTab('all')"
+          class="cursor-pointer rounded-xl px-5 py-2 text-[13px] font-bold transition"
+          [class]="tab() === 'all' ? 'bg-brand text-bg shadow' : 'text-muted hover:text-ink'"
+        >
+          All groups
+        </button>
+      </div>
+    }
+
+    <!-- ===================== CONTENT ===================== -->
+    @if (error() && !loading()) {
+      <div class="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-6 text-center">
+        <p class="font-bold">{{ error() }}</p>
+        <button
+          type="button"
+          (click)="retry()"
+          class="mt-4 cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-bg"
+        >
+          Try again
+        </button>
+      </div>
+    }
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @if (loading()) {
+        @for (n of skeleton; track n) {
+          <div class="overflow-hidden rounded-3xl border border-line bg-surface">
+            <div class="h-[84px] animate-pulse bg-surface2"></div>
+            <div class="px-5 pb-5">
+              <div
+                class="-mt-9 h-[72px] w-[72px] animate-pulse rounded-2xl border-4 border-surface bg-surface2"
+              ></div>
+              <div class="mt-3 h-4 w-2/3 animate-pulse rounded bg-surface2"></div>
+              <div class="mt-2.5 h-3 w-full animate-pulse rounded bg-surface2"></div>
+              <div class="mt-1.5 h-3 w-4/5 animate-pulse rounded bg-surface2"></div>
+              <div class="mt-6 h-9 w-full animate-pulse rounded-xl bg-surface2"></div>
+            </div>
+          </div>
+        }
+      } @else {
+        @for (g of groups(); track g.id) {
+          <article
+            class="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition duration-300 hover:-translate-y-1.5 hover:border-brand/60 hover:shadow-soft"
+          >
+            <!-- whole card is a link -->
+            <a
+              [routerLink]="['/groups', g.id]"
+              class="absolute inset-0 z-0"
+              [attr.aria-label]="'Open ' + g.name"
+            ></a>
+
+            <!-- banner -->
+            <div
+              class="pointer-events-none relative h-[84px] bg-gradient-to-br"
+              [class]="banner(g)"
+            >
+              <div
+                class="absolute inset-0 opacity-[0.35]"
+                style="
+                  background-image: radial-gradient(currentColor 1px, transparent 1px);
+                  background-size: 14px 14px;
+                  color: var(--pr);
+                "
+              ></div>
+              <span
+                class="absolute right-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-line/70 bg-surface/80 px-2.5 py-1 text-[11px] font-bold backdrop-blur"
+              >
+                <svg
+                  class="h-3 w-3 text-brand"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+                  <circle cx="10" cy="7" r="4" />
+                  <path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+                </svg>
+                {{ members(g.totalMembers) }}
+              </span>
+            </div>
+
+            <!-- avatar overlaps the banner -->
+            <div class="pointer-events-none relative z-10 -mt-9 px-5">
+              @if (thumb(g); as src) {
+                <img
+                  [src]="src"
+                  [alt]="g.name"
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                  (error)="photoFailed(g.id)"
+                  class="h-[72px] w-[72px] rounded-2xl border-4 border-surface object-cover shadow-lg"
+                />
+              } @else {
+                <span
+                  class="grid h-[72px] w-[72px] place-items-center rounded-2xl border-4 border-surface bg-gradient-to-br from-brand to-brand2 text-[28px] font-extrabold text-bg shadow-lg"
+                  >{{ initial(g) }}</span
+                >
+              }
+            </div>
+
+            <!-- text -->
+            <div class="pointer-events-none relative z-10 flex-1 px-5 pb-2 pt-3">
+              <h2 class="truncate text-[18px] font-extrabold tracking-tight">{{ g.name }}</h2>
+              <p
+                class="mt-1.5 line-clamp-2 min-h-[2.75rem] text-[13.5px] leading-[1.4rem] text-muted"
+              >
+                {{ g.description || 'No description yet.' }}
+              </p>
+            </div>
+
+            <!-- footer -->
+            <div
+              class="relative z-10 mx-5 mb-5 mt-3 flex items-center justify-between gap-3 border-t border-line pt-4"
+            >
+              <span
+                class="pointer-events-none flex items-center gap-1.5 text-[11.5px] font-semibold text-muted"
+              >
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+                {{ created(g) }}
+              </span>
+              @switch (membership(g)) {
+                @case ('member') {
+                  <a
+                    [routerLink]="['/groups', g.id]"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface2/60 px-4 py-2 text-[12.5px] font-bold transition hover:border-brand hover:text-brand"
+                  >
+                    Open <span aria-hidden="true">→</span>
+                  </a>
+                }
+                @case ('requested') {
+                  <span
+                    class="inline-flex cursor-default items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-[12.5px] font-bold text-amber-500"
+                    title="Waiting for the group admin to approve your request"
+                  >
+                    <svg
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    Requested
+                  </span>
+                }
+                @default {
+                  <button
+                    type="button"
+                    (click)="join(g, $event)"
+                    [disabled]="joining() !== null"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[12.5px] font-bold text-bg shadow-md shadow-brand/25 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                  >
+                    @if (joining() === g.id) {
+                      Sending…
+                    } @else {
+                      {{ loggedIn() ? 'Join' : 'Sign in to join' }}
+                      <span aria-hidden="true">+</span>
+                    }
+                  </button>
+                }
+              }
+            </div>
+          </article>
+        }
+      }
+    </div>
+
+    <!-- empty state -->
+    @if (!loading() && !error() && !groups().length) {
+      <div
+        class="mx-auto mt-10 max-w-md rounded-3xl border border-dashed border-line bg-surface p-10 text-center"
+      >
+        <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand/15 text-2xl">
+          👥
+        </div>
+        @if (search().trim()) {
+          <p class="mt-4 text-lg font-extrabold">No results for "{{ search() }}"</p>
+          <p class="mt-1 text-sm text-muted">Try a different name.</p>
+          <button
+            type="button"
+            (click)="clearSearch()"
+            class="mt-5 cursor-pointer rounded-xl border border-line px-5 py-2.5 text-sm font-bold transition hover:border-brand hover:text-brand"
+          >
+            Clear search
+          </button>
+        } @else if (tab() === 'mine') {
+          <p class="mt-4 text-lg font-extrabold">You haven't joined any groups yet</p>
+          <p class="mt-1 text-sm text-muted">Join a group to study and compete with others.</p>
+          <button
+            type="button"
+            (click)="setTab('all')"
+            class="mt-5 cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-bg shadow-lg shadow-brand/30"
+          >
+            Browse all groups
+          </button>
+        } @else {
+          <p class="mt-4 text-lg font-extrabold">No groups yet</p>
+          <p class="mt-1 text-sm text-muted">Be the first to create one.</p>
+        }
+      </div>
+    }
+
+    <!-- pagination -->
+    @if (!loading() && totalPages() > 1) {
+      <div class="mt-9 flex flex-col items-center gap-3">
+        <nav
+          class="inline-flex items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-soft"
+          aria-label="Pagination"
+        >
+          <button
+            type="button"
+            (click)="goPage(page() - 1)"
+            [disabled]="page() === 1"
+            aria-label="Previous page"
+            class="grid h-9 w-9 cursor-pointer place-items-center rounded-xl text-[15px] font-bold transition hover:bg-surface2 hover:text-brand disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-inherit"
+          >
+            ‹
+          </button>
+          @for (p of pages(); track p) {
+            <button
+              type="button"
+              (click)="goPage(p)"
+              [attr.aria-current]="p === page() ? 'page' : null"
+              class="h-9 min-w-9 cursor-pointer rounded-xl px-2 text-[13px] font-bold transition"
+              [class]="
+                p === page()
+                  ? 'bg-brand text-bg shadow-md shadow-brand/30'
+                  : 'hover:bg-surface2 hover:text-brand'
+              "
+            >
+              {{ p }}
+            </button>
+          }
+          <button
+            type="button"
+            (click)="goPage(page() + 1)"
+            [disabled]="page() === totalPages()"
+            aria-label="Next page"
+            class="grid h-9 w-9 cursor-pointer place-items-center rounded-xl text-[15px] font-bold transition hover:bg-surface2 hover:text-brand disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-inherit"
+          >
+            ›
+          </button>
+        </nav>
+        <small class="text-[12px] text-muted"
+          >Showing {{ from(page()) }}-{{ to(page()) }} of {{ total() }} groups</small
+        >
+      </div>
+    }
+
+    <!-- ===================== CREATE GROUP FORM ===================== -->
+    @if (showCreate()) {
+      <div
+        class="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-title"
+      >
+        <button
+          type="button"
+          class="fixed inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+          aria-label="Close"
+          (click)="closeCreate()"
+        ></button>
+
+        <form
+          (submit)="$event.preventDefault(); submitCreate()"
+          novalidate
+          class="relative w-full max-w-[480px] overflow-hidden rounded-3xl border border-line bg-surface shadow-soft"
+        >
+          <!-- header -->
+          <div
+            class="relative border-b border-line bg-gradient-to-br from-brand/15 via-surface to-accent/10 px-6 py-5"
+          >
+            <span
+              class="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-[10.5px] font-bold uppercase tracking-widest text-brand"
+              >New group</span
+            >
+            <h2 id="create-title" class="mt-2 text-[22px] font-extrabold tracking-tight">
+              Create a group
+            </h2>
+            <p class="mt-0.5 text-[13px] text-muted">
+              Invite friends, solve problems together and track progress.
+            </p>
+            <button
+              type="button"
+              (click)="closeCreate()"
+              aria-label="Close"
+              class="absolute right-4 top-4 grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="grid gap-5 px-6 py-6">
+            <!-- name -->
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="group-name" class="text-[12.5px] font-bold"
+                  >Group name <span class="text-red-500">*</span></label
+                >
+                <small class="text-[11px] text-muted">{{ formName().length }}/{{ nameMax }}</small>
+              </div>
+              <input
+                id="group-name"
+                type="text"
+                [value]="formName()"
+                (input)="formName.set($any($event.target).value)"
+                (blur)="touched.set(true)"
+                [attr.maxlength]="nameMax"
+                placeholder="e.g. Algorithms Squad"
+                autocomplete="off"
+                [attr.aria-invalid]="touched() && nameError() ? 'true' : null"
+                class="mt-1.5 w-full rounded-xl border bg-bg/60 px-4 py-3 text-[14px] outline-none transition placeholder:text-muted focus:ring-4"
+                [class]="
+                  touched() && nameError()
+                    ? 'border-red-500 focus:ring-red-500/15'
+                    : 'border-line focus:border-brand focus:ring-brand/15'
+                "
+              />
+              @if (touched() && nameError()) {
+                <p class="mt-1.5 text-[12px] font-semibold text-red-500" role="alert">
+                  {{ nameError() }}
+                </p>
+              }
+            </div>
+
+            <!-- description -->
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="group-desc" class="text-[12.5px] font-bold"
+                  >Description <span class="font-medium text-muted">(optional)</span></label
+                >
+                <small class="text-[11px] text-muted">{{ formDesc().length }}/{{ descMax }}</small>
+              </div>
+              <textarea
+                id="group-desc"
+                rows="4"
+                [value]="formDesc()"
+                (input)="formDesc.set($any($event.target).value)"
+                [attr.maxlength]="descMax"
+                placeholder="What is this group about?"
+                class="mt-1.5 w-full resize-none rounded-xl border border-line bg-bg/60 px-4 py-3 text-[14px] leading-6 outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+              ></textarea>
+            </div>
+
+            @if (createError()) {
+              <p
+                class="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-[13px] font-semibold text-red-500"
+                role="alert"
+              >
+                {{ createError() }}
+              </p>
+            }
+          </div>
+
+          <!-- actions -->
+          <div
+            class="flex items-center justify-end gap-3 border-t border-line bg-surface2/40 px-6 py-4"
+          >
+            <button
+              type="button"
+              (click)="closeCreate()"
+              [disabled]="creating()"
+              class="cursor-pointer rounded-xl border border-line bg-surface px-5 py-2.5 text-[13px] font-bold transition hover:border-brand hover:text-brand disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              [disabled]="creating()"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-6 py-2.5 text-[13px] font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              @if (creating()) {
+                <span
+                  class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-bg/40 border-t-bg"
+                ></span>
+                Creating…
+              } @else {
+                Create group
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+  </div>
+</section>
+<app-footer></app-footer>

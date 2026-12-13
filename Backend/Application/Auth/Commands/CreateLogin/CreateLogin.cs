@@ -52,7 +52,7 @@ namespace Application.Auth.Commands.CreateLogin
                 await _context.SaveChangesAsync(cancellationToken);
                 //var userWithPhoto= await _context.Users.Include(x => x.Photos).Include(x=>x.Worker).FirstOrDefaultAsync(x => x.Email == email);
                 var photo = _context.Photos.Where(x => x.ApplicationUserId == user.Id).FirstOrDefault();
-                var response = new AuthResponseDto(user.Id, user.Email!, user.FirstName, photo!.Url, photo!.PublicId, user.LastName, token, expire, refreshToken, refreshTokenExpiration);
+                var response = new AuthResponseDto(user.Id, user.Email!,user.UserName, user.FirstName, photo!.Url, photo!.PublicId, user.LastName,user.PlanId, token, expire, refreshToken, refreshTokenExpiration);
                 var accessTokenCookieOptions = new CookieOptions
                 {
                     HttpOnly = true,

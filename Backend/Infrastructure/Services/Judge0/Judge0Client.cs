@@ -15,25 +15,38 @@ namespace Infrastructure.Services.Judge0
 {
     public class Judge0Client(HttpClient _http) : IJudgeClient
     {
-        public async Task<JudgeResult> RunAsync(JudgeRequest request,CancellationToken ct )
+        static string? Encode(string? s) =>
+    s is null ? null : Convert.ToBase64String(Encoding.UTF8.GetBytes(s));
+        static string? Decode(string? s) =>
+    s is null ? null : Encoding.UTF8.GetString(Convert.FromBase64String(s));
+        public async Task<JudgeResult> RunAsync(JudgeRequest request, CancellationToken ct)
         {
             var body = new
             {
-                source_code = request.SourceCode,
+                source_code = Encode(request.SourceCode),
                 language_id = Judge0Languages.ToId(request.Language),
-                stdin = request.Input,
-                expected_output = request.ExpectedOutput,
+                stdin = Encode(request.Input),
+                expected_output = Encode(request.ExpectedOutput),
                 cpu_time_limit = request.TimeLimitMs / 1000.0,
-                memory_limit = request.MemoryLimitMb * 1024   // Judge0 uses KB
+                memory_limit = request.MemoryLimitMb * 1024
             };
-            var content = new StringContent(
-               JsonSerializer.Serialize( body), Encoding.UTF8, "application/json");
-            var res = await _http.PostAsync("submissions?base64_encoded=false&wait=true", content, ct);
 
-            //res.EnsureSuccessStatusCode();
+            // StringContent sends Content-Length
+            using var content = new StringContent(
+                JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
-            var j = await res.Content.ReadFromJsonAsync<Judge0Response>(cancellationToken: ct)
-               ?? throw new InvalidOperationException("Empty Judge0 response");
+            using var res = await _http.PostAsync(
+                "submissions?base64_encoded=true&wait=true", content, ct);
+
+            var raw = await res.Content.ReadAsStringAsync(ct);
+
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"Judge0 {(int)res.StatusCode}: {raw}");
+
+            var j = JsonSerializer.Deserialize<Judge0Response>(raw, JsonSerializerOptions.Web);
+
+            if (j?.Status is null)
+                throw new InvalidOperationException($"Judge0 returned no status: {raw}");
 
             var verdict = j.Status.Id switch
             {
@@ -44,10 +57,12 @@ namespace Infrastructure.Services.Judge0
                 >= 7 and <= 12 => Verdict.RuntimeError,
                 _ => Verdict.InternalError
             };
-            int? timeMs = double.TryParse(j.Time, CultureInfo.InvariantCulture, out var s)
-           ? (int)(s * 1000) : null;
 
-            return new JudgeResult(verdict, timeMs, j.Memory, j.CompileOutput);
+            int? timeMs = double.TryParse(j.Time, CultureInfo.InvariantCulture, out var s)
+                ? (int)(s * 1000)
+                : null;
+
+            return new JudgeResult(verdict, timeMs, j.Memory, Decode(j.CompileOutput));
         }
 
     }

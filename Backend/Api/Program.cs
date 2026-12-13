@@ -9,6 +9,14 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", x =>
+    {
+        x.WithOrigins("https://localhost:4200").AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+    });
+});
+
 builder.Services.AddDependanciesFromInfra(builder.Configuration).AddDependanciesFromApplication(builder.Configuration);
 
 builder.Services.AddControllers();
@@ -28,7 +36,7 @@ catch (Exception ex)
     Console.WriteLine(ex.Message);
     throw;
 }
-
+app.UseCors("AllowAngular");
 // Configure the HTTP request pipeline.
 app.UseHangfireDashboard("/jobs");
 

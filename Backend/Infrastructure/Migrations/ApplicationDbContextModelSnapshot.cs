@@ -22,6 +22,23 @@ namespace Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Application.Submissions.Queries.GetLeaderboard.LeaderboardDto", b =>
+                {
+                    b.Property<int>("Experience")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProblemSolved")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView(null, (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Answer", b =>
                 {
                     b.Property<int>("Id")
@@ -34,6 +51,12 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
 
                     b.Property<int>("QuestionId")
                         .HasColumnType("int");
@@ -128,7 +151,32 @@ namespace Infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Domain.Entities.Photo", b =>
+            modelBuilder.Entity("Domain.Entities.Group", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Group");
+                });
+
+            modelBuilder.Entity("Domain.Entities.GroupMember", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -139,6 +187,42 @@ namespace Infrastructure.Migrations
                     b.Property<string>("ApplicationUserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
+
+                    b.HasIndex("GroupId", "ApplicationUserId")
+                        .IsUnique();
+
+                    b.ToTable("GroupMember");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Photo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
 
                     b.Property<string>("PublicId")
                         .IsRequired()
@@ -151,7 +235,12 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ApplicationUserId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[ApplicationUserId] IS NOT NULL");
+
+                    b.HasIndex("GroupId")
+                        .IsUnique()
+                        .HasFilter("[GroupId] IS NOT NULL");
 
                     b.ToTable("Photos");
                 });
@@ -235,6 +324,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Difficulty")
                         .HasColumnType("int");
 
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
+
                     b.Property<string>("InputFormat")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -258,17 +350,14 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int?>("TopicId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
 
                     b.HasIndex("Title")
                         .IsUnique();
 
-                    b.HasIndex("TopicId");
-
-                    b.ToTable("Problem");
+                    b.ToTable("Problems");
                 });
 
             modelBuilder.Entity("Domain.Entities.ProblemTestCase", b =>
@@ -380,6 +469,9 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("FailedTestCaseOrder")
                         .HasColumnType("int");
 
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Language")
                         .HasColumnType("int");
 
@@ -403,6 +495,8 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
+
+                    b.HasIndex("GroupId");
 
                     b.HasIndex("ProblemId");
 
@@ -447,6 +541,12 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("TimeToRead")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -645,6 +745,21 @@ namespace Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ProblemTopic", b =>
+                {
+                    b.Property<int>("ProblemsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TopicsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProblemsId", "TopicsId");
+
+                    b.HasIndex("TopicsId");
+
+                    b.ToTable("ProblemTopic");
+                });
+
             modelBuilder.Entity("Domain.Entities.Answer", b =>
                 {
                     b.HasOne("Domain.Entities.Question", "Question")
@@ -666,15 +781,38 @@ namespace Infrastructure.Migrations
                     b.Navigation("Plan");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Photo", b =>
+            modelBuilder.Entity("Domain.Entities.GroupMember", b =>
                 {
                     b.HasOne("Domain.Entities.ApplicationUser", "ApplicationUser")
-                        .WithOne("Photo")
-                        .HasForeignKey("Domain.Entities.Photo", "ApplicationUserId")
+                        .WithMany()
+                        .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Group", "Group")
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Photo", b =>
+                {
+                    b.HasOne("Domain.Entities.ApplicationUser", "ApplicationUser")
+                        .WithOne("Photo")
+                        .HasForeignKey("Domain.Entities.Photo", "ApplicationUserId");
+
+                    b.HasOne("Domain.Entities.Group", "Group")
+                        .WithOne("Photo")
+                        .HasForeignKey("Domain.Entities.Photo", "GroupId");
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("Group");
                 });
 
             modelBuilder.Entity("Domain.Entities.PlanProblem", b =>
@@ -717,12 +855,9 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Problem", b =>
                 {
-                    b.HasOne("Domain.Entities.Topic", "Topic")
+                    b.HasOne("Domain.Entities.Group", null)
                         .WithMany("Problems")
-                        .HasForeignKey("TopicId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Topic");
+                        .HasForeignKey("GroupId");
                 });
 
             modelBuilder.Entity("Domain.Entities.ProblemTestCase", b =>
@@ -763,6 +898,10 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Domain.Entities.Group", "Group")
+                        .WithMany("Submissions")
+                        .HasForeignKey("GroupId");
+
                     b.HasOne("Domain.Entities.Problem", "Problem")
                         .WithMany("Submissions")
                         .HasForeignKey("ProblemId")
@@ -770,6 +909,8 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
+
+                    b.Navigation("Group");
 
                     b.Navigation("Problem");
                 });
@@ -882,6 +1023,21 @@ namespace Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProblemTopic", b =>
+                {
+                    b.HasOne("Domain.Entities.Problem", null)
+                        .WithMany()
+                        .HasForeignKey("ProblemsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Topic", null)
+                        .WithMany()
+                        .HasForeignKey("TopicsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Domain.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("Photo")
@@ -892,6 +1048,18 @@ namespace Infrastructure.Migrations
                     b.Navigation("Submissions");
 
                     b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Group", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("Photo")
+                        .IsRequired();
+
+                    b.Navigation("Problems");
+
+                    b.Navigation("Submissions");
                 });
 
             modelBuilder.Entity("Domain.Entities.Plan", b =>
@@ -925,8 +1093,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Topic", b =>
                 {
                     b.Navigation("PlanTopics");
-
-                    b.Navigation("Problems");
 
                     b.Navigation("Tests");
                 });

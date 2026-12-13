@@ -1,0 +1,305 @@
+<header class="sticky top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-xl">
+  <div class="mx-auto flex h-[72px] max-w-6xl items-center gap-4 whitespace-nowrap px-5">
+    <!-- ========== Logo ========== -->
+    <a
+      routerLink="/"
+      (click)="closeAll()"
+      class="flex shrink-0 items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink"
+    >
+      <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand text-lg text-bg">◆</span>
+      {{ brand() }}
+    </a>
+    <nav class="mx-auto hidden items-center gap-3 lg:flex" aria-label="Main">
+      @for (l of links; track l.path) {
+        <a
+          [routerLink]="l.path"
+          routerLinkActive="!text-ink [&>span]:scale-100"
+          class="relative px-3 py-2 text-base font-bold text-muted transition hover:text-ink"
+        >
+          {{ l.label }}
+          <span
+            class="absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 scale-0 rounded-full bg-brand transition-transform duration-300"
+          ></span>
+        </a>
+      }
+    </nav>
+
+    <span class="flex-1 lg:hidden"></span>
+
+    <!-- ========== Right side ========== -->
+    <div class="flex items-center gap-2">
+      <!-- theme toggle -->
+      <button
+        type="button"
+        (click)="toggleTheme()"
+        aria-label="Toggle theme"
+        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink transition hover:border-brand hover:text-brand"
+      >
+        <svg
+          class="h-[18px] w-[18px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 3.5v17" />
+          <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+        </svg>
+      </button>
+
+      @if (auth.currentSession() != null) {
+        <!-- ========== LOGGED IN (desktop) ========== -->
+        <div class="relative hidden lg:block">
+          <button
+            type="button"
+            (click)="toggleUserMenu()"
+            [attr.aria-expanded]="userMenu()"
+            aria-haspopup="menu"
+            class="flex cursor-pointer items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-3.5 transition hover:border-brand"
+            [class]="userMenu() ? '!border-brand' : ''"
+          >
+            @if (auth.currentUser()?.pictureUrl) {
+              <img
+                [src]="auth.currentUser()?.pictureUrl"
+                alt=""
+                class="h-9 w-9 rounded-full object-cover ring-2 ring-brand/30"
+              />
+            } @else {
+              <span
+                class="grid h-9 w-9 place-items-center rounded-full bg-brand text-sm font-bold text-bg ring-2 ring-brand/30"
+                >{{ initial() }}</span
+              >
+            }
+            <span class="max-w-[110px] truncate text-sm font-bold text-ink">{{
+              auth.currentUser()?.firstName
+            }}</span>
+            <svg
+              class="h-4 w-4 text-muted transition"
+              [class]="userMenu() ? 'rotate-180' : ''"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          @if (userMenu()) {
+            <div
+              role="menu"
+              class="pop absolute right-0 top-full mt-3 w-[300px] origin-top-right overflow-hidden rounded-3xl border border-line bg-surface shadow-soft"
+            >
+              <!-- profile card -->
+              <div
+                class="flex items-center gap-3.5 bg-gradient-to-br from-brand/15 to-brand2/10 p-5"
+              >
+                @if (auth.currentUser()?.pictureUrl) {
+                  <img
+                    [src]="auth.currentUser()?.pictureUrl"
+                    alt=""
+                    class="h-14 w-14 rounded-2xl object-cover ring-2 ring-surface"
+                  />
+                } @else {
+                  <span
+                    class="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-xl font-extrabold text-bg ring-2 ring-surface"
+                    >{{ initial() }}</span
+                  >
+                }
+                <div class="min-w-0">
+                  <b class="block truncate text-base text-ink">{{
+                    auth.currentUser()?.firstName + ' ' + auth.currentUser()?.lastName
+                  }}</b>
+                  <small class="block truncate text-[13px] text-muted"
+                    >@{{ auth.currentUser()?.username }}</small
+                  >
+                </div>
+              </div>
+
+              <!-- items -->
+              <div class="p-2">
+                <a
+                  routerLink="/profile"
+                  (click)="closeAll()"
+                  role="menuitem"
+                  class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-ink transition hover:bg-surface2"
+                >
+                  <span class="grid h-9 w-9 place-items-center rounded-lg bg-brand/10 text-brand">
+                    <svg
+                      class="h-[18px] w-[18px]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21a8 8 0 0 1 16 0" />
+                    </svg>
+                  </span>
+                  My profile
+                </a>
+                <div class="my-2 border-t border-line"></div>
+                <button
+                  type="button"
+                  (click)="logout()"
+                  role="menuitem"
+                  class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-red-500 transition hover:bg-red-500/10"
+                >
+                  <span class="grid h-9 w-9 place-items-center rounded-lg bg-red-500/10">
+                    <svg
+                      class="h-[18px] w-[18px]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <path d="m16 17 5-5-5-5" />
+                      <path d="M21 12H9" />
+                    </svg>
+                  </span>
+                  Log out
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- ========== LOGGED OUT (desktop) ========== -->
+        <a
+          routerLink="/login"
+          class="hidden rounded-full px-4 py-2.5 text-sm font-bold text-ink transition hover:text-brand lg:inline-flex"
+          >Log in</a
+        >
+        <a
+          routerLink="/register"
+          class="group hidden items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-bg transition hover:-translate-y-0.5 lg:inline-flex"
+        >
+          Get started
+          <span class="transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+        </a>
+      }
+
+      <!-- ========== Hamburger (mobile) ========== -->
+      <button
+        type="button"
+        (click)="toggleMenu()"
+        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink lg:hidden"
+        [attr.aria-expanded]="open()"
+        aria-controls="mobile-menu"
+        [attr.aria-label]="open() ? 'Close menu' : 'Open menu'"
+      >
+        <span class="flex flex-col gap-[5px]" aria-hidden="true">
+          <span
+            class="block h-[2px] w-[18px] rounded bg-current transition duration-300"
+            [class]="open() ? 'translate-y-[7px] rotate-45' : ''"
+          ></span>
+          <span
+            class="block h-[2px] w-[18px] rounded bg-current transition duration-300"
+            [class]="open() ? 'opacity-0' : ''"
+          ></span>
+          <span
+            class="block h-[2px] w-[18px] rounded bg-current transition duration-300"
+            [class]="open() ? '-translate-y-[7px] -rotate-45' : ''"
+          ></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== Mobile menu ========== -->
+  <div
+    id="mobile-menu"
+    class="grid transition-[grid-template-rows] duration-300 ease-out lg:hidden"
+    [class]="open() ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+    [attr.inert]="open() ? null : ''"
+  >
+    <div class="overflow-hidden">
+      <nav
+        class="mx-auto flex max-w-6xl flex-col gap-1.5 border-t border-line px-5 pb-6 pt-4"
+        aria-label="Mobile"
+      >
+        @if (auth.currentSession() != null) {
+          <div
+            class="mb-3 flex items-center gap-3.5 rounded-2xl bg-gradient-to-br from-brand/15 to-brand2/10 p-4"
+          >
+            @if (auth.currentUser()?.pictureUrl) {
+              <img
+                [src]="auth.currentUser()?.pictureUrl"
+                alt=""
+                class="h-12 w-12 rounded-xl object-cover"
+              />
+            } @else {
+              <span
+                class="grid h-12 w-12 place-items-center rounded-xl bg-brand text-lg font-extrabold text-bg"
+                >{{ initial() }}</span
+              >
+            }
+            <div class="min-w-0">
+              <b class="block truncate">{{
+                auth.currentUser()?.firstName + ' ' + auth.currentUser()?.lastName
+              }}</b>
+              <small class="block truncate text-muted">{{ auth.currentUser()?.username }}</small>
+            </div>
+          </div>
+        }
+
+        @for (l of links; track l.path) {
+          <a
+            [routerLink]="l.path"
+            routerLinkActive="!bg-surface2 !text-brand"
+            (click)="closeMenu()"
+            class="flex items-center justify-between rounded-xl px-4 py-3.5 text-base font-semibold text-muted transition hover:bg-surface2 hover:text-ink"
+          >
+            {{ l.label }} <span class="text-muted" aria-hidden="true">›</span>
+          </a>
+        }
+
+        @if (auth.currentSession() != null) {
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <a
+              routerLink="/profile"
+              (click)="closeMenu()"
+              class="rounded-full border border-line bg-surface px-4 py-3 text-center text-sm font-bold text-ink"
+              >My profile</a
+            >
+            <button
+              type="button"
+              (click)="logout()"
+              class="cursor-pointer rounded-full border border-red-500/40 bg-red-500/10 px-4 py-3 text-center text-sm font-bold text-red-500"
+            >
+              Log out
+            </button>
+          </div>
+        } @else {
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <a
+              routerLink="/login"
+              (click)="closeMenu()"
+              class="rounded-full border border-line bg-surface px-4 py-3 text-center text-sm font-bold text-ink"
+              >Log in</a
+            >
+            <a
+              routerLink="/register"
+              (click)="closeMenu()"
+              class="rounded-full bg-brand px-4 py-3 text-center text-sm font-bold text-bg"
+              >Get started</a
+            >
+          </div>
+        }
+      </nav>
+    </div>
+  </div>
+</header>

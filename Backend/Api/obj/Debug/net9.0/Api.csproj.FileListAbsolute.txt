@@ -406,4 +406,3 @@ C:\Users\ahmed\OneDrive\Desktop\Cp Platform\Backend\Api\bin\Debug\net9.0\sv\Hang
 C:\Users\ahmed\OneDrive\Desktop\Cp Platform\Backend\Api\bin\Debug\net9.0\tr-TR\Hangfire.Core.resources.dll
 C:\Users\ahmed\OneDrive\Desktop\Cp Platform\Backend\Api\bin\Debug\net9.0\zh-TW\Hangfire.Core.resources.dll
 C:\Users\ahmed\OneDrive\Desktop\Cp Platform\Backend\Api\bin\Debug\net9.0\zh\Hangfire.Core.resources.dll
-C:\Users\ahmed\OneDrive\Desktop\Cp Platform\Backend\Api\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt

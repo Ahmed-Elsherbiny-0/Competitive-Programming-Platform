@@ -37,7 +37,8 @@ namespace Application.Submissions.Commands.CreateSubmission
                 Language = dto.Language,
                 SourceCode = dto.SourceCode,
                 Verdict = Verdict.Pending,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                GroupId = dto.GroupId
             };
 
             await _submissionRepo.AddItem(submission);

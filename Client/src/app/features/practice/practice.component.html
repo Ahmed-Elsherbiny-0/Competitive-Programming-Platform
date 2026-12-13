@@ -1,0 +1,647 @@
+<app-header></app-header>
+<section class="relative isolate overflow-hidden">
+  <!-- soft glows (same as the home page) -->
+  <div
+    class="pointer-events-none absolute -right-32 -top-24 -z-10 h-[520px] w-[520px] rounded-full bg-brand2/20 blur-[110px]"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-40 top-[640px] -z-10 h-[420px] w-[420px] rounded-full bg-accent/15 blur-[110px]"
+  ></div>
+
+  <div class="mx-auto max-w-[1140px] px-5 pb-10 pt-10">
+    <!-- ===================== HERO ===================== -->
+    <div
+      class="relative grid items-center gap-8 overflow-hidden rounded-[32px] border border-line bg-gradient-to-br from-brand/10 via-surface to-accent/10 p-7 sm:p-11 lg:grid-cols-[1.15fr_.85fr]"
+    >
+      <div>
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] text-muted"
+          ><b class="text-brand">Practice</b> Pick a path and start solving</span
+        >
+        <h1
+          class="mt-5 text-[clamp(34px,4.6vw,56px)] font-extrabold leading-[1.03] tracking-[-.045em]"
+        >
+          Where do you want to
+          <span class="relative whitespace-nowrap text-brand"
+            >focus today?<i class="absolute inset-x-0 bottom-1.5 -z-10 h-3 rounded bg-accent/45"></i
+          ></span>
+        </h1>
+        <p class="mt-4 max-w-[480px] text-[17px] text-muted">
+          Solve problems from your roadmap or explore other tracks.
+        </p>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <button
+            type="button"
+            (click)="tab.set('roadmap')"
+            class="group inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-brand px-6 py-3.5 font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+          >
+            Continue roadmap
+            <span class="transition group-hover:translate-x-1" aria-hidden="true">→</span>
+          </button>
+          <button
+            type="button"
+            (click)="tab.set('problems')"
+            class="cursor-pointer rounded-2xl border border-line bg-surface px-6 py-3.5 font-bold transition hover:-translate-y-0.5"
+          >
+            Browse problems
+          </button>
+        </div>
+      </div>
+
+      <!-- floating cards -->
+      <div
+        class="relative mx-auto hidden h-[300px] w-full max-w-[400px] lg:block"
+        aria-hidden="true"
+      >
+        <div
+          class="absolute left-0 top-2 w-[190px] animate-float rounded-[22px] border border-line bg-surface p-5 shadow-soft"
+        >
+          <span class="text-[11.5px] font-bold uppercase tracking-widest text-muted"
+            >Weekly goal</span
+          >
+          <svg class="mx-auto mb-1 mt-3 block h-24 w-24" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--sf2)" stroke-width="4" />
+            <circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              pathLength="100"
+              fill="none"
+              stroke="var(--pr)"
+              stroke-width="4"
+              stroke-linecap="round"
+              [attr.stroke-dasharray]="goalPct() + ' 100'"
+              transform="rotate(-90 18 18)"
+            />
+          </svg>
+          <div class="text-center">
+            <b class="text-2xl font-extrabold">{{ roadmapStats().solved }}/{{ weeklyGoal }}</b
+            ><br /><small class="text-muted">problems solved</small>
+          </div>
+        </div>
+        <div
+          class="absolute right-0 top-0 w-[185px] animate-float rounded-[22px] border border-line bg-surface p-5 shadow-soft [animation-delay:-2s]"
+        >
+          <span class="text-[11.5px] font-bold uppercase tracking-widest text-muted">Streak</span>
+          <div class="mt-1 text-2xl font-extrabold">🔥 {{ streak }} days</div>
+          <div class="mt-3 flex gap-1.5">
+            @for (d of [1, 1, 1, 1, 1, 1, 0]; track $index) {
+              <i class="h-7 flex-1 rounded-lg" [class]="d ? 'bg-brand' : 'bg-surface2'"></i>
+            }
+          </div>
+        </div>
+        <div
+          class="absolute bottom-0 right-2 w-[250px] animate-float rounded-[22px] border border-line bg-surface p-4 shadow-soft [animation-delay:-4s]"
+        >
+          <span class="text-[11.5px] font-bold uppercase tracking-widest text-muted">Next up</span>
+          <div class="mt-1.5 flex items-center gap-3">
+            <i class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-accent/25 not-italic"
+              >💡</i
+            >
+            <b class="truncate text-[14px]">{{ roadmapStats().next?.title ?? 'All done!' }}</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TABS (cards) ===================== -->
+    <div class="mt-8 grid gap-3 sm:grid-cols-3" role="tablist">
+      @for (x of tabs; track x.id) {
+        <button
+          type="button"
+          role="tab"
+          (click)="tab.set(x.id)"
+          [attr.aria-selected]="tab() === x.id"
+          class="flex cursor-pointer items-center gap-4 rounded-2xl border p-4 text-left transition"
+          [class]="
+            tab() === x.id
+              ? 'border-brand bg-brand/10 ring-4 ring-brand/10'
+              : 'border-line bg-surface hover:-translate-y-0.5 hover:border-brand/50'
+          "
+        >
+          <span
+            class="grid h-12 w-12 flex-none place-items-center rounded-xl text-2xl transition"
+            [class]="tab() === x.id ? 'bg-brand' : 'bg-surface2'"
+            >{{ x.icon }}</span
+          >
+          <span class="min-w-0"
+            ><b class="block text-[15.5px]" [class]="tab() === x.id ? 'text-brand' : ''">{{
+              x.title
+            }}</b
+            ><small class="block truncate text-[13px] text-muted">{{ x.desc }}</small></span
+          >
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="mt-8 grid gap-4">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="h-28 animate-[sk_1.2s_infinite_alternate] rounded-3xl bg-surface2"></div>
+        }
+      </div>
+    } @else {
+      <!-- ===================== TAB 1 · YOUR ROADMAP ===================== -->
+      @if (tab() === 'roadmap' && !roadmap()) {
+        <p class="mt-10 text-center text-muted">{{ error() ?? 'No roadmap available yet.' }}</p>
+      }
+
+      @if (tab() === 'roadmap' && roadmap(); as r) {
+        <div class="mt-9 grid items-start gap-8 lg:grid-cols-[1fr_320px]">
+          <!-- timeline -->
+          <div class="relative">
+            <div class="mb-1 flex flex-wrap items-center gap-3">
+              <h2 class="text-[26px] font-extrabold tracking-tight">{{ r.title }}</h2>
+              <span
+                class="rounded-full px-3 py-1 text-[12px] font-bold ring-1"
+                [class]="levelBadge(r.level)"
+                >{{ r.level }}</span
+              >
+            </div>
+            <p class="mb-8 max-w-[560px] text-[15px] text-muted">{{ r.description }}</p>
+
+            @for (t of r.topics; track t.id; let last = $last) {
+              <div class="relative pb-5 pl-[68px] last:pb-0">
+                @if (!last) {
+                  <span
+                    class="absolute -bottom-1 left-[23px] top-[52px] w-0.5"
+                    [class]="done(t) ? 'bg-green-500/60' : 'bg-line'"
+                    aria-hidden="true"
+                  ></span>
+                }
+                <!-- node: done = green check, current = brand, next = grey -->
+                <span
+                  class="absolute left-0 top-1 grid h-12 w-12 place-items-center rounded-full text-lg font-extrabold ring-8 ring-bg"
+                  [class]="
+                    done(t)
+                      ? 'bg-green-500 text-white'
+                      : t.id === currentTopicId()
+                        ? 'bg-brand text-bg'
+                        : 'border-2 border-line bg-surface text-muted'
+                  "
+                  >{{ done(t) ? '✓' : t.order }}</span
+                >
+
+                <div
+                  class="overflow-hidden rounded-3xl border bg-surface transition"
+                  [class]="t.id === currentTopicId() ? 'border-brand/50' : 'border-line'"
+                >
+                  <button
+                    type="button"
+                    (click)="toggle(key(r, t))"
+                    [attr.aria-expanded]="open().has(key(r, t))"
+                    class="flex w-full cursor-pointer items-center gap-4 p-5 text-left transition hover:bg-surface2/60"
+                  >
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <b class="truncate text-[17.5px] font-extrabold">{{ t.title }}</b>
+                        @if (t.id === currentTopicId()) {
+                          <span
+                            class="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-bold text-brand"
+                            >In progress</span
+                          >
+                        }
+                        @if (done(t)) {
+                          <span
+                            class="rounded-full bg-green-500/15 px-2.5 py-0.5 text-[11px] font-bold text-green-600"
+                            >Completed</span
+                          >
+                        }
+                      </div>
+                      <div class="mt-2.5 flex items-center gap-3">
+                        <div
+                          class="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-surface2"
+                        >
+                          <span
+                            class="block h-full rounded-full transition-all duration-500"
+                            [class]="done(t) ? 'bg-green-500' : 'bg-brand'"
+                            [style.width.%]="topicPct(t)"
+                          ></span>
+                        </div>
+                        <small class="text-[12.5px] font-semibold text-muted"
+                          >{{ topicSolved(t) }}/{{ t.problems.length }} solved</small
+                        >
+                      </div>
+                    </div>
+                    <svg
+                      class="h-4 w-4 flex-none text-muted transition"
+                      [class]="open().has(key(r, t)) ? '' : 'rotate-180'"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m18 15-6-6-6 6" />
+                    </svg>
+                  </button>
+
+                  @if (open().has(key(r, t))) {
+                    <div class="grid gap-2 border-t border-line bg-bg/40 p-4">
+                      @for (p of t.problems; track p.id; let j = $index) {
+                        <div
+                          class="flex items-center gap-3 rounded-2xl border border-l-4 border-line bg-surface px-4 py-3"
+                          [class]="ui(statusOf(p)).row"
+                        >
+                          <span
+                            class="grid h-7 w-7 flex-none place-items-center rounded-full text-xs font-bold"
+                            [class]="
+                              p.solved ? 'bg-green-500 text-white' : 'border border-line text-muted'
+                            "
+                            >{{ p.solved ? '✓' : j + 1 }}</span
+                          >
+                          <b class="min-w-0 flex-1 truncate text-[14.5px]">{{ p.title }}</b>
+                          <span
+                            class="hidden rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase sm:inline"
+                            [class]="diffBadge(p.difficulty)"
+                            >{{ p.difficulty }}</span
+                          >
+                          <a
+                            [routerLink]="['/problem', p.id]"
+                            class="flex-none rounded-xl px-4 py-2 text-[12.5px] font-bold transition"
+                            [class]="ui(statusOf(p)).btn"
+                            >{{ ui(statusOf(p)).action }}</a
+                          >
+                        </div>
+                      } @empty {
+                        <p class="px-2 py-3 text-sm text-muted">No problems in this topic yet.</p>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- sidebar -->
+          <aside class="grid gap-4 lg:sticky lg:top-24">
+            <div class="rounded-3xl border border-line bg-surface p-6">
+              <span class="text-[11.5px] font-bold uppercase tracking-widest text-muted"
+                >Roadmap progress</span
+              >
+              <div class="mt-4 flex items-center gap-5">
+                <svg class="h-24 w-24 flex-none" viewBox="0 0 36 36">
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15.5"
+                    fill="none"
+                    stroke="var(--sf2)"
+                    stroke-width="4"
+                  />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15.5"
+                    pathLength="100"
+                    fill="none"
+                    stroke="var(--pr)"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    [attr.stroke-dasharray]="roadmapStats().pct + ' 100'"
+                    transform="rotate(-90 18 18)"
+                  />
+                  <text
+                    x="18"
+                    y="21.5"
+                    text-anchor="middle"
+                    font-size="9"
+                    font-weight="800"
+                    style="fill: var(--tx)"
+                  >
+                    {{ roadmapStats().pct }}%
+                  </text>
+                </svg>
+                <div class="grid gap-2 text-sm">
+                  <div>
+                    <b class="text-xl font-extrabold">{{ roadmapStats().solved }}</b
+                    ><span class="text-muted"> / {{ roadmapStats().total }}</span
+                    ><br /><small class="text-muted">problems solved</small>
+                  </div>
+                  <div>
+                    <b class="font-extrabold">{{ r.topics?.length }}</b>
+                    <small class="text-muted">topics</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="rounded-3xl border border-brand/40 bg-gradient-to-br from-brand/15 to-surface p-6"
+            >
+              <span class="text-[11.5px] font-bold uppercase tracking-widest text-brand"
+                >Up next</span
+              >
+              @if (roadmapStats().next; as n) {
+                <b class="mt-2 block text-lg leading-snug">{{ n.title }}</b>
+                <span
+                  class="mt-2 inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase"
+                  [class]="diffBadge(n.difficulty)"
+                  >{{ n.difficulty }}</span
+                >
+                <a
+                  [routerLink]="['/problem', n.id]"
+                  class="group mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-bold text-bg shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                >
+                  Solve now
+                  <span class="transition group-hover:translate-x-1" aria-hidden="true">→</span>
+                </a>
+              } @else {
+                <b class="mt-2 block text-lg">🎉 Roadmap complete!</b>
+                <p class="mt-1 text-sm text-muted">Pick another track to keep going.</p>
+              }
+            </div>
+
+            <button
+              type="button"
+              (click)="tab.set('tracks')"
+              class="cursor-pointer rounded-2xl border border-line bg-surface px-5 py-3.5 text-sm font-bold transition hover:border-brand hover:text-brand"
+            >
+              Switch roadmap →
+            </button>
+          </aside>
+        </div>
+      }
+
+      <!-- ===================== TAB 2 · OTHER TRACKS ===================== -->
+      @if (tab() === 'tracks') {
+        @for (g of groups(); track g.name) {
+          <div class="mt-10">
+            <div class="mb-4 flex items-center gap-3">
+              <h2 class="text-[22px] font-extrabold tracking-tight">
+                {{ emoji(g.name) }} {{ g.name }}
+              </h2>
+              <span
+                class="rounded-full px-3 py-1 text-[12px] font-bold ring-1"
+                [class]="levelBadge(g.name)"
+                >{{ plural(g.list.length, 'track') }}</span
+              >
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              @for (tr of g.list; track tr.id) {
+                <div
+                  class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition hover:-translate-y-1 hover:border-brand/50 hover:shadow-soft"
+                >
+                  <div
+                    class="grid h-24 place-items-center bg-gradient-to-br text-5xl"
+                    [class]="banner(tr.level)"
+                  >
+                    <span class="transition group-hover:scale-110">{{ emoji(tr.level) }}</span>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <div class="flex items-start justify-between gap-3">
+                      <b class="text-[17px] font-extrabold leading-snug">{{ tr.title }}</b>
+                      <span
+                        class="flex-none rounded-md px-2 py-0.5 text-[11px] font-bold ring-1"
+                        [class]="levelBadge(tr.level)"
+                        >{{ tr.level }}</span
+                      >
+                    </div>
+                    <p class="mt-1.5 flex-1 text-[14px] text-muted">{{ tr.description }}</p>
+                    <div class="mt-4 text-[12px] font-semibold text-muted">
+                      {{ plural(tr.topicsCount, 'topic') }} ·
+                      {{ plural(tr.problemsCount, 'problem') }}
+                    </div>
+                    <button
+                      type="button"
+                      (click)="switchRoadmap(tr)"
+                      [disabled]="busy()"
+                      class="mt-5 flex w-full cursor-pointer items-center justify-center rounded-xl border-2 border-brand bg-brand py-3 text-sm font-bold text-bg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Switch to this roadmap →
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="mt-10 text-center text-muted">No other tracks yet.</p>
+        }
+      }
+
+      <!-- ===================== TAB 3 · PROBLEM SET ===================== -->
+      @if (tab() === 'problems') {
+        <div class="mt-9">
+          <!-- toolbar -->
+          <div class="rounded-3xl border border-line bg-surface p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="group relative min-w-[230px] flex-1">
+                <svg
+                  class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted transition group-focus-within:text-brand"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  type="search"
+                  [value]="search()"
+                  (input)="onSearch($event)"
+                  placeholder="Search by title or #id…"
+                  aria-label="Search problems"
+                  class="w-full rounded-2xl border-2 border-line bg-bg py-3 pl-12 pr-4 text-sm outline-none transition placeholder:text-muted/60 focus:border-brand"
+                />
+              </div>
+              <div class="flex gap-1.5" role="group" aria-label="Difficulty">
+                @for (d of difficulties; track d) {
+                  <button
+                    type="button"
+                    (click)="setDifficulty(d)"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2.5 text-[13px] font-bold transition"
+                    [class]="
+                      difficulty() === d
+                        ? 'border-brand bg-brand text-bg'
+                        : 'border-line text-muted hover:border-brand hover:text-brand'
+                    "
+                  >
+                    @if (d !== 'All') {
+                      <i
+                        class="h-2 w-2 rounded-full"
+                        [class]="
+                          d === 'Easy'
+                            ? 'bg-green-500'
+                            : d === 'Medium'
+                              ? 'bg-amber-500'
+                              : 'bg-red-500'
+                        "
+                      ></i>
+                    }
+                    {{ d }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="mr-1 text-[12px] font-bold uppercase tracking-widest text-muted"
+                >Status</span
+              >
+              @for (s of statusFilters; track s[0]) {
+                <button
+                  type="button"
+                  (click)="setStatus(s[0])"
+                  class="cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition"
+                  [class]="
+                    status() === s[0]
+                      ? s[0] === 'solved'
+                        ? 'bg-green-500 text-white'
+                        : s[0] === 'attempted'
+                          ? 'bg-accent text-[#1b2a30]'
+                          : 'bg-ink text-bg'
+                      : 'bg-surface2 text-muted hover:text-ink'
+                  "
+                >
+                  {{ s[1] }}
+                </button>
+              }
+              <span class="ml-auto text-[13px] text-muted"
+                ><b class="text-ink">{{ total() }}</b> problems</span
+              >
+            </div>
+          </div>
+
+          <!-- list -->
+          <div class="mt-4 grid gap-2.5 transition" [class.opacity-50]="busy()">
+            <div
+              class="hidden grid-cols-[130px_1fr_200px_100px_130px_120px] gap-4 px-5 text-[11.5px] font-bold uppercase tracking-widest text-muted lg:grid"
+            >
+              <span>Status</span><span>Problem</span><span>Topics</span><span>Level</span
+              ><span>Acceptance</span><span class="text-right">Action</span>
+            </div>
+
+            @for (p of problems(); track p.id) {
+              <div
+                class="grid items-center gap-x-4 gap-y-2 rounded-2xl border border-l-4 border-line bg-surface px-5 py-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-soft lg:grid-cols-[130px_1fr_200px_100px_130px_120px]"
+                [class]="ui(p.status).row"
+              >
+                <span
+                  class="w-fit rounded-full px-3 py-1 text-[11.5px] font-bold"
+                  [class]="ui(p.status).chip"
+                  >{{ ui(p.status).icon }} {{ ui(p.status).label }}</span
+                >
+
+                <div class="min-w-0">
+                  <b class="block truncate text-[15px]"
+                    ><span class="mr-1.5 font-semibold text-muted">{{ p.id }}.</span
+                    >{{ p.title }}</b
+                  >
+                  <small class="block truncate text-[12px] text-muted lg:hidden"
+                    >{{ p.topics.join(' · ') }} · {{ p.acceptance }}%</small
+                  >
+                </div>
+
+                <div class="hidden flex-wrap gap-1.5 lg:flex">
+                  @for (tg of p.topics; track tg) {
+                    <span
+                      class="rounded-md bg-surface2 px-2 py-0.5 text-[11.5px] font-semibold text-muted"
+                      >{{ tg }}</span
+                    >
+                  }
+                </div>
+
+                <span
+                  class="w-fit rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase"
+                  [class]="diffBadge(p.difficulty)"
+                  >{{ p.difficulty }}</span
+                >
+
+                <div
+                  class="hidden items-center gap-2 lg:flex"
+                  [attr.title]="p.accepted + ' of ' + p.submissions + ' submissions accepted'"
+                >
+                  <div class="h-1.5 w-16 overflow-hidden rounded-full bg-surface2">
+                    <span
+                      class="block h-full rounded-full bg-brand"
+                      [style.width.%]="p.acceptance"
+                    ></span>
+                  </div>
+                  <span class="text-[12.5px] font-semibold text-muted">{{ p.acceptance }}%</span>
+                </div>
+
+                <a
+                  [routerLink]="['/problem', p.id]"
+                  class="inline-flex items-center justify-center rounded-xl px-4 py-2 text-[12.5px] font-bold transition lg:justify-self-end"
+                  [class]="ui(p.status).btn"
+                  >{{ ui(p.status).action }}</a
+                >
+              </div>
+            } @empty {
+              <div class="rounded-3xl border border-line bg-surface px-5 py-16 text-center">
+                <div class="text-4xl" aria-hidden="true">🔍</div>
+                <b class="mt-3 block text-lg">No problems found</b>
+                <p class="mt-1 text-muted">Try a different search or filter.</p>
+              </div>
+            }
+          </div>
+
+          <!-- pagination -->
+          @if (totalPages() > 1) {
+            <nav class="mt-6 flex items-center justify-center gap-1.5" aria-label="Pagination">
+              <button
+                type="button"
+                (click)="goTo(page() - 1)"
+                [disabled]="page() === 1"
+                aria-label="Previous page"
+                class="grid h-10 w-10 cursor-pointer place-items-center rounded-xl border border-line bg-surface font-bold transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ‹
+              </button>
+              @for (n of pages(); track n) {
+                <button
+                  type="button"
+                  (click)="goTo(n)"
+                  [attr.aria-current]="n === page() ? 'page' : null"
+                  class="h-10 min-w-10 cursor-pointer rounded-xl border px-3 text-sm font-bold transition"
+                  [class]="
+                    n === page()
+                      ? 'border-brand bg-brand text-bg'
+                      : 'border-line bg-surface hover:border-brand'
+                  "
+                >
+                  {{ n }}
+                </button>
+              }
+              <button
+                type="button"
+                (click)="goTo(page() + 1)"
+                [disabled]="page() === totalPages()"
+                aria-label="Next page"
+                class="grid h-10 w-10 cursor-pointer place-items-center rounded-xl border border-line bg-surface font-bold transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ›
+              </button>
+            </nav>
+          }
+
+          <!-- legend -->
+          <div
+            class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12.5px] text-muted"
+          >
+            <span class="flex items-center gap-2"
+              ><i class="h-3 w-3 rounded bg-brand"></i>Solve Now = not started</span
+            >
+            <span class="flex items-center gap-2"
+              ><i class="h-3 w-3 rounded bg-accent"></i>Continue = attempted</span
+            >
+            <span class="flex items-center gap-2"
+              ><i class="h-3 w-3 rounded border-2 border-green-600/60"></i>Review = accepted</span
+            >
+          </div>
+        </div>
+      }
+    }
+
+    @if (!live()) {
+      <p class="mt-10 text-center text-xs text-muted">Could not reach the API</p>
+    }
+  </div>
+</section>
+<app-footer></app-footer>

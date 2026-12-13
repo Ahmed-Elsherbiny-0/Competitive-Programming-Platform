@@ -30,6 +30,7 @@ namespace Domain.Specifications
             get { return _search; }
             set { _search = value.ToLower(); }
         }
+        public int ? PlanId { get; set; }
 
 
     }

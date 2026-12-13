@@ -20,9 +20,7 @@ namespace Domain.Entities
         public int MemoryLimitMb { get; set; } = 256;
 
 
-
-        public int? TopicId { get; set; }
-        public Topic? Topic { get; set; }
+        public List<Topic>? Topics { get; set; }
         public List<PlanProblem> PlanProblems { get; set; } = [];
         public List<ProblemTestCase> TestCases { get; set; } = [];
         public List<Submission> Submissions { get; set; } = [];

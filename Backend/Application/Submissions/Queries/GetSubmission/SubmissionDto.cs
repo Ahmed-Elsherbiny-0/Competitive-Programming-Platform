@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Submissions.Queries
+namespace Application.Submissions.Queries.GetSubmission
 {
     public record SubmissionDto(
         int Id,

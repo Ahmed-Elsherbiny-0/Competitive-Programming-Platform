@@ -14,6 +14,7 @@ namespace Infrastructure.Data.EntitiesConfigurations
         public void Configure(EntityTypeBuilder<Photo> builder)
         {
             builder.HasOne(x => x.ApplicationUser).WithOne(x => x.Photo).HasForeignKey<Photo>(x => x.ApplicationUserId);
+            builder.HasOne(x => x.Group).WithOne(x => x.Photo).HasForeignKey<Photo>(x => x.GroupId);
         }
     }
 }

@@ -7,5 +7,5 @@ using System.Threading.Tasks;
 
 namespace Application.Submissions.Commands.CreateSubmission
 {
-    public record CreateSubmissionDto(int ProblemId, Language Language, string SourceCode);
+    public record CreateSubmissionDto(int ProblemId,int? GroupId, Language Language, string SourceCode);
 }

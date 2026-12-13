@@ -31,6 +31,8 @@ namespace Application.Tests.Commands.CreateTest
                     Answers = x.Answers.Select(y => new Answer
                     {
                         Content = y.Content,
+                        Explanation= y.Explanation,
+                        IsCorrect = y.IsCorrect,
                     }).ToList()
                 }).ToList()
             };

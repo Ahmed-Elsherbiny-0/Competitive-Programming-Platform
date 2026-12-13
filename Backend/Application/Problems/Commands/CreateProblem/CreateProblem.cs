@@ -22,10 +22,10 @@ namespace Application.Problems.Commands.CreateProblem
         public async Task<Result> Handle(CreateProblemCommand request, CancellationToken ct)
         {
             var dto = request.Problem;
-
-            if (dto.TopicId is int topicId &&
-                await _topicRepo.CountAsync(new TopicsByIdsSpec([topicId])) == 0)
-                return Result.Failure(TopicErrors.TopicNotFound);
+            var topicIds = dto.TopicIds.Distinct().ToList();
+            var topics = topicIds.Count == 0 ? new List<Topic>(): (await _topicRepo.ListAsync(new TopicsByIdsSpec(topicIds))).ToList();
+            if (topics.Count != topicIds.Count)
+            return Result.Failure(TopicErrors.TopicNotFound);
             if (await _problemRepo.GetEntityWithspec(new GetProblemByTitleSpec(dto.Title.Trim().ToLower()))is not  null)
             {
                 return Result.Failure(ProblemErrors.ProblemAlreadyExists);
@@ -42,7 +42,7 @@ namespace Application.Problems.Commands.CreateProblem
                 Difficulty = dto.Difficulty,
                 TimeLimitMs = dto.TimeLimitMs,
                 MemoryLimitMb = dto.MemoryLimitMb,
-                TopicId = dto.TopicId,
+                Topics = topics,
                 TestCases = dto.TestCases.Select((t, i) => new ProblemTestCase
                 {
                     Input = t.Input,

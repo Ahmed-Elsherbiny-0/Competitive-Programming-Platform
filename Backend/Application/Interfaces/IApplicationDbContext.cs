@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Application.Submissions.Queries.GetLeaderboard;
+using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -21,6 +22,8 @@ namespace Application.Interfaces
         public DbSet<Test> Tests { get; set; }
         public DbSet<Answer> Answers { get; set; }
         public DbSet<VoteAnswer> VoteAnswers { get; set; }
+        public DbSet<Problem> Problems { get; set; }
+        public DbSet<LeaderboardDto> Leaderboard { get; set; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
         DatabaseFacade Database { get; }
         EntityEntry<TEntity> Update<TEntity>(TEntity entity)where TEntity : class;

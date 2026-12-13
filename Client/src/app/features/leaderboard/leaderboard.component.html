@@ -1,0 +1,190 @@
+<app-header></app-header>
+<main class="relative isolate overflow-hidden">
+  <!-- soft glows (same as the other pages) -->
+  <div
+    class="pointer-events-none absolute -right-32 -top-24 -z-10 h-[460px] w-[460px] rounded-full bg-brand2/20 blur-[110px]"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-40 top-[520px] -z-10 h-[380px] w-[380px] rounded-full bg-accent/15 blur-[110px]"
+  ></div>
+
+  <!-- page container -->
+  <div class="mx-auto max-w-[1100px] px-4 pb-14 pt-8 sm:px-5">
+    <section
+      class="relative isolate overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-brand/10 via-surface to-accent/10 p-5 shadow-soft sm:p-7"
+      aria-labelledby="lb-title"
+    >
+      <!-- glows -->
+      <div
+        class="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-brand2/25 blur-[80px]"
+      ></div>
+      <div
+        class="pointer-events-none absolute -bottom-24 -left-16 -z-10 h-64 w-64 rounded-full bg-accent/20 blur-[80px]"
+      ></div>
+
+      <!-- header -->
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+        <span
+          class="grid h-11 w-11 flex-none place-items-center rounded-2xl bg-gradient-to-br from-accent to-amber-500 text-[22px] shadow-lg shadow-accent/30"
+          aria-hidden="true"
+          >🏆</span
+        >
+        <div class="min-w-0 flex-1 basis-48">
+          <h2 id="lb-title" class="text-[19px] font-extrabold leading-tight tracking-tight">
+            {{ heading() }}
+          </h2>
+          <p class="text-[12.5px] text-muted">Ranked by experience points</p>
+        </div>
+        @if (!loading() && !error() && shown().length) {
+          <span
+            class="rounded-full border border-line bg-surface/80 px-3 py-1 text-[11.5px] font-bold text-muted"
+            >Top {{ shown().length }}</span
+          >
+        }
+      </div>
+
+      @if (loading()) {
+        <div class="mt-8 grid gap-3.5 sm:grid-cols-3">
+          @for (n of [1, 2, 3]; track n) {
+            <div class="h-28 animate-pulse rounded-3xl bg-surface2 sm:h-52"></div>
+          }
+        </div>
+        <div class="mt-5 grid gap-2.5">
+          @for (n of [1, 2, 3]; track n) {
+            <div class="h-14 animate-pulse rounded-2xl bg-surface2"></div>
+          }
+        </div>
+      } @else if (error()) {
+        <div class="py-12 text-center text-sm text-muted">
+          Could not load the leaderboard.
+          <button type="button" (click)="load()" class="cursor-pointer font-bold text-brand">
+            Try again
+          </button>
+        </div>
+      } @else if (!shown().length) {
+        <div class="py-12 text-center">
+          <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand/15 text-2xl">
+            🚀
+          </div>
+          <p class="mt-4 text-lg font-extrabold">The board is empty</p>
+          <p class="mt-1 text-sm text-muted">Solve a problem to be the first on the leaderboard.</p>
+        </div>
+      } @else {
+        <!-- ===================== TOP 3 ===================== -->
+        <div class="mt-9 grid gap-x-4 gap-y-3.5 sm:grid-cols-3 sm:items-end sm:pt-2">
+          @for (u of top3(); track u.username; let i = $index) {
+            <article
+              class="relative flex items-center gap-4 rounded-3xl border p-4 sm:flex-col sm:gap-0 sm:px-5 sm:text-center"
+              [class]="card[i] + (isMe(u) ? ' outline outline-2 outline-brand' : '')"
+            >
+              <span
+                class="absolute right-4 top-3 text-[28px] leading-none sm:left-1/2 sm:right-auto sm:top-0 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:text-[34px]"
+                aria-hidden="true"
+                >{{ medal[i] }}</span
+              >
+
+              <span
+                class="grid h-16 w-16 flex-none place-items-center rounded-full text-[24px] font-extrabold text-white shadow-lg ring-[3px] sm:h-20 sm:w-20 sm:text-[30px]"
+                [class]="ring[i]"
+                [style.background]="'hsl(' + hue(u.username) + ' 55% 45%)'"
+                aria-hidden="true"
+                >{{ u.username[0].toUpperCase() }}</span
+              >
+
+              <div class="min-w-0 flex-1 sm:mt-3.5 sm:w-full sm:flex-none">
+                <div class="flex items-center gap-2 sm:justify-center">
+                  <b class="truncate text-[16px]">{{ u.username }}</b>
+                  @if (isMe(u)) {
+                    <span
+                      class="flex-none rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-bg"
+                      >You</span
+                    >
+                  }
+                </div>
+                <small class="block text-[12.5px] text-muted">
+                  {{ fmt(u.problemSolved) }} solved
+                  @if (streak(u); as s) {
+                    · 🔥 {{ s }}d
+                  }
+                </small>
+                <div class="mt-1 sm:mt-4">
+                  <span class="text-[28px] font-extrabold leading-none text-brand sm:text-[34px]">{{
+                    fmt(u.experience)
+                  }}</span>
+                  <span class="ml-1 text-[12px] font-bold text-muted">XP</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- ===================== THE REST ===================== -->
+        @if (rest().length) {
+          <div class="mt-7 overflow-hidden rounded-2xl border border-line bg-surface/70">
+            <div
+              class="hidden grid-cols-[56px_1fr_110px_170px] gap-4 border-b border-line bg-surface2/50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-widest text-muted sm:grid"
+            >
+              <span>Rank</span><span>Learner</span><span>Solved</span
+              ><span class="text-right">XP</span>
+            </div>
+            <ol start="4">
+              @for (u of rest(); track u.username; let i = $index) {
+                <li
+                  class="grid grid-cols-[36px_1fr_auto] items-center gap-x-3.5 border-b border-line px-4 py-3 transition last:border-0 hover:bg-surface2/40 sm:grid-cols-[56px_1fr_110px_170px] sm:gap-x-4 sm:px-5"
+                  [class.bg-brand/10]="isMe(u)"
+                >
+                  <span
+                    class="grid h-8 w-8 place-items-center rounded-lg bg-surface2 text-[13px] font-extrabold text-muted"
+                    >{{ i + 4 }}</span
+                  >
+                  <span class="flex min-w-0 items-center gap-3">
+                    <span
+                      class="grid h-10 w-10 flex-none place-items-center rounded-full text-[15px] font-bold text-white"
+                      [style.background]="'hsl(' + hue(u.username) + ' 55% 45%)'"
+                      aria-hidden="true"
+                      >{{ u.username[0].toUpperCase() }}</span
+                    >
+                    <span class="min-w-0">
+                      <span class="flex items-center gap-2">
+                        <b class="truncate text-[14px]">{{ u.username }}</b>
+                        @if (isMe(u)) {
+                          <span
+                            class="flex-none rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-bg"
+                            >You</span
+                          >
+                        }
+                      </span>
+                      <small class="text-[12px] text-muted sm:hidden"
+                        >{{ fmt(u.problemSolved) }} solved</small
+                      >
+                    </span>
+                  </span>
+                  <span class="hidden text-[13.5px] font-semibold sm:block"
+                    >{{ fmt(u.problemSolved) }}
+                    @if (streak(u); as s) {
+                      <small class="ml-1 text-[11.5px] font-medium text-muted">🔥 {{ s }}d</small>
+                    }
+                  </span>
+                  <span class="flex items-center justify-end gap-3">
+                    <span
+                      class="hidden h-1.5 w-20 overflow-hidden rounded-full bg-surface2 sm:block"
+                    >
+                      <span
+                        class="block h-full rounded-full bg-gradient-to-r from-brand to-brand2"
+                        [style.width.%]="bar(u)"
+                      ></span>
+                    </span>
+                    <span class="text-[14px] font-extrabold text-brand"
+                      >{{ fmt(u.experience) }} <span class="text-[11px]">XP</span></span
+                    >
+                  </span>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      }
+    </section>
+  </div>
+</main>
+<app-footer></app-footer>

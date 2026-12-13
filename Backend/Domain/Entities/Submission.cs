@@ -14,6 +14,8 @@ namespace Domain.Entities
         public ApplicationUser ApplicationUser { get; set; }
         public int ProblemId { get; set; }
         public Problem Problem { get; set; } = default!;
+        public int? GroupId { get; set; }
+        public Group? Group { get; set; }
 
         public Language Language { get; set; }
         public string SourceCode { get; set; } = default!;

@@ -15,7 +15,6 @@ namespace Application.Dtos.Auth.AuthValidators
             RuleFor(x => x.Email).EmailAddress().NotEmpty();
             RuleFor(x=>x.FirstName).NotEmpty();
             RuleFor(x=>x.LastName).NotEmpty();
-            RuleFor(x=>x.Country).NotEmpty();
             RuleFor(x => x.Password)
                 .NotEmpty()
                 .Matches(RegexPatterns.Password)
